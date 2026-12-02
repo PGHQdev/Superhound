@@ -90,7 +90,7 @@ You need a Mac with Apple Silicon and macOS 15 or later. Paste this in Terminal 
 curl -fsSL https://superhound.app/install | sh
 ```
 
-The command downloads Superhound, checks it against the published SHA-256 checksum, puts it in `~/Applications`, and opens it. It does not ask for your password. [Read the script](https://superhound.app/install) before you run it.
+The command downloads Superhound, checks it against the published SHA-256 checksum, puts it in `/Applications`, and opens it. It does not ask for your password. [Read the script](https://superhound.app/install) before you run it.
 
 When it is done, Terminal shows **Superhound is installed.**, a hound appears in your menu bar, and a Welcome window helps you choose a shortcut, add your folders, and try a first search. At first, Superhound searches apps only; it finds your files after you add their folders.
 
@@ -281,7 +281,7 @@ To activate, click **Become a Supporter** at the bottom of the panel, or choose 
 
 <br>
 
-Superhound checks for a new version once a day. When there is one, the panel shows **Update to** and the menu shows **Update to…**. Superhound downloads the update, checks that it has the Superhound signature, and opens again. It keeps the previous version in `~/Applications/.superhound-backup.*`. To go back, quit Superhound and put that `previous.app` in place of `~/Applications/Superhound.app`.
+Superhound checks for a new version once a day. When there is one, the panel shows **Update to** and the menu shows **Update to…**. Superhound downloads the update, checks that it has the Superhound signature, and opens again. It keeps the previous version in `/Applications/.superhound-backup.*`. To go back, quit Superhound and put that `previous.app` in place of `/Applications/Superhound.app`.
 
 To turn off the daily check, turn off **Check for Updates Automatically** in the menu. **Check for Updates…** checks at once.
 
@@ -348,7 +348,7 @@ git clone https://github.com/PGHQdev/superhound.git
 cd superhound
 scripts/build.sh
 scripts/install.sh .build/Superhound.app
-open ~/Applications/Superhound.app
+open /Applications/Superhound.app
 ```
 
 A build from source cannot update itself. To update it, pull the latest code, quit Superhound, and run the same build and install commands. It has a local signature, so macOS can ask for Accessibility again after you install a new build. If paste stops working, remove Superhound in **System Settings → Privacy & Security → Accessibility** and add it again.
