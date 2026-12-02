@@ -5,7 +5,7 @@ A native macOS launcher: one panel on a global shortcut that finds apps, files, 
 ## Where the work is
 
 - All code is on `main`, merged from `feat/first-search-prototype` on 2026-10-05.
-- The installed app is `~/Applications/Superhound.app`, bundle ID `com.superhound.app`.
+- The installed app is `/Applications/Superhound.app`, bundle ID `com.superhound.app`. The web installer (`superhound-web`, `src/lib/server/install.ts`) still puts it in `~/Applications`, which the Finder Applications folder does not show.
 
 ## Commands
 
@@ -13,13 +13,13 @@ A native macOS launcher: one panel on a global shortcut that finds apps, files, 
 |---|---|
 | `scripts/build.sh [build number] [version]` | Compiles and signs `.build/Superhound.app` with the "Superhound" certificate from the keychain, or ad-hoc without it. Also writes the bundle's `Info.plist` and copies each `app/<locale>.lproj` folder. |
 | `scripts/test.sh` | Builds and runs the eleven Objective-C test suites with sanitizers. Run it before each commit. |
-| `scripts/install.sh .build/Superhound.app` | Replaces the installed app. It refuses while Superhound is in operation, and it keeps the previous bundle. |
+| `scripts/install.sh .build/Superhound.app` | Replaces the installed app in `/Applications` (`~/Applications` when `/Applications` is not writable). It refuses while Superhound is in operation, keeps the previous bundle, removes the quarantine flag, and moves an older copy out of `~/Applications`. |
 | `scripts/release.sh <version> <build number>` | From a clean commit: runs the tests, builds with the certificate, makes `.build/release/<version>/Superhound.zip`, and prints its SHA-256, the publish commands, and the superhound-web release vars. It does not publish. |
 | `scripts/benchmark.sh` | Measures query time, memory, and catalog speed at 10,000 and 100,000 records. |
 | `python3 -I scripts/strings.py [--check]` | Writes `app/en.lproj` from the `NSLocalizedString` calls in `app/` and `core/` and from the permission text in `scripts/build.sh`. `--check` fails when `app/en.lproj` is out of date, or when a locale has a missing or extra key, other format specifiers, or a file that does not parse. `scripts/test.sh` runs the check first. |
 | `scripts/update-emoji.py` | Rebuilds `app/emoji.tsv` from Unicode data. The only script that uses the internet. |
 
-To see a change in the live app: build with a build number one above the installed one, quit Superhound, install, then `open -g ~/Applications/Superhound.app`.
+To see a change in the live app: build with a build number one above the installed one, quit Superhound, install, then `open -g /Applications/Superhound.app`.
 
 ## Code
 
