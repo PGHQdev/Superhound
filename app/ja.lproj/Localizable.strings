@@ -67,6 +67,9 @@
 /* No comment */
 "A command has no location in Finder." = "コマンドにはFinder上の場所がありません。";
 
+/* Text of the alert at launch when Spotlight and Superhound have the same shortcut */
+"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings." = "⌘Spaceを押すと、Superhoundの代わりにSpotlightが開くことがあります。SuperhoundはSpotlightの⌘Spaceショートカットをオフにできます。この設定はあとから「設定」で変更できます。";
+
 /* Menu bar menu item; keep it short */
 "About Superhound" = "Superhoundについて";
 
@@ -232,7 +235,7 @@
 "Folder settings could not be saved. Check available disk space." = "フォルダ設定を保存できませんでした。ディスクの空き容量を確認してください。";
 
 /* About window credits */
-"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development." = "すべての機能を無料で使えます。サポーターライセンス（$15の1回払い、Mac 3台分、superhound.appで購入）は開発の支援になります。";
+"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development." = "すべての機能を無料で使えます。サポーターライセンス（$10の1回払い、Mac 3台分、superhound.appで購入）は開発の支援になります。";
 
 /* Button that opens the purchase page */
 "Get a Supporter License" = "サポーターライセンスを入手";
@@ -462,6 +465,12 @@
 /* System command name in search results: turn the display off */
 "Sleep Display" = "ディスプレイをスリープ";
 
+/* Settings status; the argument is the shortcut ⌘Space; Use ⌘Space in place of Spotlight is the check box under it */
+"Spotlight also uses %@, so a press can open Spotlight. Turn on Use ⌘Space in place of Spotlight." = "Spotlightも%@を使用しているため、Spotlightが開くことがあります。「Spotlightの代わりに⌘Spaceを使用」をオンにしてください。";
+
+/* Title of the alert at launch when Spotlight and Superhound have the same shortcut */
+"Spotlight also uses ⌘Space" = "Spotlightも⌘Spaceを使用しています";
+
 /* System command name in search results */
 "Start Screen Saver" = "スクリーンセーバを開始";
 
@@ -498,8 +507,11 @@
 /* No comment */
 "Superhound is already licensed" = "Superhoundのライセンスはすでに有効です";
 
-/* No comment */
-"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development." = "Superhoundは無料で、すべての機能を使い続けられます。サポーターライセンス（$15の1回払い、Mac 3台分）は開発の支援になります。";
+/* Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more */
+"You used Superhound %@ times in the last %@ days. If it saves you time, please support it." = "この%2$@日間でSuperhoundを%1$@回使いました。時間の節約になっていたら、ぜひご支援ください。";
+
+/* Button of the weekly reminder that opens the purchase page; keep it short */
+"Support for $10" = "$10で支援する";
 
 /* No comment */
 "Superhound is licensed" = "Superhoundのライセンスは有効です";
@@ -525,8 +537,8 @@
 /* Tooltip of the menu bar icon */
 "Superhound — Search apps and files" = "Superhound — アプリとファイルを検索";
 
-/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short
-   Title of the alert that asks for a license every tenth opening */
+/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short
+   Title of the alert that asks for a license at most once a week */
 "Become a Supporter" = "サポーターになる";
 
 /* First item of the language menu: use the macOS language order */
@@ -709,6 +721,9 @@
 /* The argument is the installed version number */
 "You have version %@. Superhound downloads the update, checks its signature, and opens again." = "現在のバージョンは%@です。Superhoundはアップデートをダウンロードし、署名を確認してから、再度開きます。";
 
+/* Text of the message after an update; the argument is a version number such as 0.5.0 */
+"You now have version %@." = "現在のバージョンは%@です。";
+
 /* Heading at the top of Settings */
 "Your apps. Your folders. A shortcut away." = "アプリも、フォルダも、ショートカットひとつで。";
 
@@ -750,3 +765,13 @@
 
 /* Tooltip of the Supporter label in the panel footer */
 "Thank you for supporting Superhound." = "Superhoundを支援していただきありがとうございます。";
+
+"Feedback" = "フィードバック";
+
+"Write a Review…" = "レビューを書く…";
+
+"Request a Feature…" = "機能をリクエスト…";
+
+"Report a Problem…" = "問題を報告…";
+
+"Write a review, request a feature, or report a problem." = "レビューの投稿、機能のリクエスト、問題の報告ができます。";

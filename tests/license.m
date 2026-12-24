@@ -49,5 +49,9 @@ int main(void){@autoreleasepool{
  assert([[NSData dataWithBytes:"not a plist" length:11] writeToURL:file atomically:YES]);assert(![[SHLicense alloc] initWithURL:file publicKey:publicData device:dev].licensed);
  assert(([[NSPropertyListSerialization dataWithPropertyList:@{@"key":@1,@"token":token} format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil] writeToURL:file atomically:YES]));assert(![[SHLicense alloc] initWithURL:file publicKey:publicData device:dev].licensed);
  CFRelease(private);[NSFileManager.defaultManager removeItemAtURL:tmp error:nil];
- puts("PASS license: device ID, WebCrypto token, damaged tokens, payload rules, other device and key, saved file, removal");
+ // The reminder: 7 full days and 10 uses, with no start, a clock that went back, and a long absence.
+ double day=86400,start=1760000000;
+ assert(SHReminderDays(start+7*day,start,10)==7);assert(SHReminderDays(start+7*day-1,start,500)==0);assert(SHReminderDays(start+7*day,start,9)==0);assert(SHReminderDays(start+9.9*day,start,214)==9);assert(SHReminderDays(start+400*day,start,10)==400);
+ assert(SHReminderDays(start,0,500)==0);assert(SHReminderDays(start,-1,500)==0);assert(SHReminderDays(start-30*day,start,500)==0);assert(SHReminderDays(start,start,500)==0);
+ puts("PASS license: device ID, WebCrypto token, damaged tokens, payload rules, other device and key, saved file, removal, reminder rule");
 }return 0;}

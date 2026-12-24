@@ -19,4 +19,8 @@ BOOL SHRelaunch(NSURL *url);
 - (void)check;
 // Asks first, then downloads, checks, and installs the release, and relaunches.
 - (void)install;
+// Call once at launch, before the Welcome window sets its key: saves this build and returns YES on the first launch after an update.
+- (BOOL)finished;
+// The message after an update, with the changes from release-notes.md in the app.
+- (void)showFinished;
 @end

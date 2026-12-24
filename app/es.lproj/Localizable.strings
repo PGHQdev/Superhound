@@ -67,6 +67,9 @@
 /* No comment */
 "A command has no location in Finder." = "Un comando no tiene ubicación en el Finder.";
 
+/* Text of the alert at launch when Spotlight and Superhound have the same shortcut */
+"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings." = "Al pulsar ⌘Space se puede abrir Spotlight en lugar de Superhound. Superhound puede desactivar la función rápida ⌘Space de Spotlight. Puedes cambiarlo más tarde en Ajustes.";
+
 /* Menu bar menu item; keep it short */
 "About Superhound" = "Acerca de Superhound";
 
@@ -232,7 +235,7 @@
 "Folder settings could not be saved. Check available disk space." = "No se han podido guardar los ajustes de carpetas. Comprueba el espacio disponible en el disco.";
 
 /* About window credits */
-"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development." = "Gratis, con todas las funciones. Una licencia de colaborador, $15 en un pago único para 3 Mac en superhound.app, apoya el desarrollo.";
+"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development." = "Gratis, con todas las funciones. Una licencia de colaborador, $10 en un pago único para 3 Mac en superhound.app, apoya el desarrollo.";
 
 /* Button that opens the purchase page */
 "Get a Supporter License" = "Obtener licencia de colaborador";
@@ -462,6 +465,12 @@
 /* System command name in search results: turn the display off */
 "Sleep Display" = "Poner la pantalla en reposo";
 
+/* Settings status; the argument is the shortcut ⌘Space; Use ⌘Space in place of Spotlight is the check box under it */
+"Spotlight also uses %@, so a press can open Spotlight. Turn on Use ⌘Space in place of Spotlight." = "Spotlight también usa %@, así que puede abrirse Spotlight. Activa “Usar ⌘Space en lugar de Spotlight”.";
+
+/* Title of the alert at launch when Spotlight and Superhound have the same shortcut */
+"Spotlight also uses ⌘Space" = "Spotlight también usa ⌘Space";
+
 /* System command name in search results */
 "Start Screen Saver" = "Iniciar salvapantallas";
 
@@ -498,8 +507,11 @@
 /* No comment */
 "Superhound is already licensed" = "Superhound ya tiene licencia";
 
-/* No comment */
-"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development." = "Superhound es gratis, y todas las funciones siguen disponibles. Una licencia de colaborador, $15 en un pago único para 3 Mac, apoya el desarrollo.";
+/* Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more */
+"You used Superhound %@ times in the last %@ days. If it saves you time, please support it." = "Has usado Superhound %1$@ veces en los últimos %2$@ días. Si te ahorra tiempo, apóyalo, por favor.";
+
+/* Button of the weekly reminder that opens the purchase page; keep it short */
+"Support for $10" = "Apoyar por $10";
 
 /* No comment */
 "Superhound is licensed" = "Superhound tiene licencia";
@@ -525,8 +537,8 @@
 /* Tooltip of the menu bar icon */
 "Superhound — Search apps and files" = "Superhound — Buscar apps y archivos";
 
-/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short
-   Title of the alert that asks for a license every tenth opening */
+/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short
+   Title of the alert that asks for a license at most once a week */
 "Become a Supporter" = "Hazte colaborador";
 
 /* First item of the language menu: use the macOS language order */
@@ -709,6 +721,9 @@
 /* The argument is the installed version number */
 "You have version %@. Superhound downloads the update, checks its signature, and opens again." = "Tienes la versión %@. Superhound descargará la actualización, comprobará su firma y se volverá a abrir.";
 
+/* Text of the message after an update; the argument is a version number such as 0.5.0 */
+"You now have version %@." = "Ahora tienes la versión %@.";
+
 /* Heading at the top of Settings */
 "Your apps. Your folders. A shortcut away." = "Tus apps. Tus carpetas. A una función rápida de distancia.";
 
@@ -750,3 +765,13 @@
 
 /* Tooltip of the Supporter label in the panel footer */
 "Thank you for supporting Superhound." = "Gracias por apoyar Superhound.";
+
+"Feedback" = "Comentarios";
+
+"Write a Review…" = "Escribir una reseña…";
+
+"Request a Feature…" = "Proponer una función…";
+
+"Report a Problem…" = "Informar de un problema…";
+
+"Write a review, request a feature, or report a problem." = "Escribe una reseña, propón una función o informa de un problema.";

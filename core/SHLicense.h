@@ -18,3 +18,6 @@
 @end
 // The device ID: SHA-256 of "superhound:" and the hardware UUID, as 64 lowercase hex digits. The UUID never leaves the Mac.
 NSString *SHLicenseDevice(NSString *hardwareUUID);
+// The reminder of an unlicensed copy: the full days since `since` (the last reminder, or the start of the count) when it is due, or 0.
+// It is due after 7 days with at least 10 uses. Both times are seconds since 1970.
+NSInteger SHReminderDays(NSTimeInterval now,NSTimeInterval since,NSInteger uses);

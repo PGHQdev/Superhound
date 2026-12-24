@@ -13,7 +13,7 @@
 #import <Carbon/Carbon.h>
 #import <ServiceManagement/ServiceManagement.h>
 @implementation SHAppDelegate {
- NSStatusItem *_statusItem;SHLibrary *_library;SHHotKey *_hotKey,*_historyKey;SHSettingsController *_settings;SHWelcomeController *_welcome;SHSearchPanelController *_panel;SHClipboard *_clipboard;NSInteger _pasteboardCount;NSTimer *_pasteboardTimer;SHLicense *_license;SHActivation *_activation;SHUpdater *_updater;
+ NSStatusItem *_statusItem;SHLibrary *_library;SHHotKey *_hotKey,*_historyKey;SHSettingsController *_settings;SHWelcomeController *_welcome;SHSearchPanelController *_panel;SHClipboard *_clipboard;NSInteger _pasteboardCount;NSTimer *_pasteboardTimer;SHLicense *_license;SHActivation *_activation;SHUpdater *_updater;BOOL _uninstalled;
 }
 // The public half of the key that superhound.app signs activations with.
 static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+HPNMfzveASmPB5nxJDLeVq75oJGlcI+vaNjTXAJLArVLjLUFi4=";
@@ -33,6 +33,8 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
  NSURL *state=[base URLByAppendingPathComponent:@"Superhound" isDirectory:YES];
  _library=[[SHLibrary alloc] initWithStateURL:state];
  _hotKey=[[SHHotKey alloc] initWithName:@"shortcut" identifier:1 code:kVK_Space modifiers:cmdKey label:@"⌘Space" menu:NSLocalizedString(@"Search",@"Menu bar menu item that opens the search panel; keep it short")];[_hotKey registerSaved];
+ // The last quit gave ⌘Space back to Spotlight, so this launch takes it again.
+ if([NSUserDefaults.standardUserDefaults boolForKey:@"spotlightReturned"]){[NSUserDefaults.standardUserDefaults removeObjectForKey:@"spotlightReturned"];if(_hotKey.spotlightConflict)[SHHotKey setSpotlightEnabled:NO];}
  _historyKey=[[SHHotKey alloc] initWithName:@"historyShortcut" identifier:2 code:kVK_ANSI_V modifiers:cmdKey|optionKey label:@"⌥⌘V" menu:NSLocalizedString(@"Clipboard History",@"Menu bar menu item that opens the clipboard history; keep it short")];[_historyKey registerSaved];
  _panel=[[SHSearchPanelController alloc] initWithQueries:SHQueryController.new];_panel.emoji=[[SHEmoji alloc] initWithURL:[NSBundle.mainBundle URLForResource:@"emoji" withExtension:@"tsv"]];_panel.usage=[[SHUsage alloc] initWithURL:[state URLByAppendingPathComponent:@"usage.plist"]];_settings=[[SHSettingsController alloc] initWithLibrary:_library hotKey:_hotKey historyKey:_historyKey];_welcome=[[SHWelcomeController alloc] initWithLibrary:_library hotKey:_hotKey historyKey:_historyKey];
  _panel.licensed=_license.licensed;
@@ -53,7 +55,9 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
   [self->_welcome updateRoots:roots count:snapshot.count indexing:indexing>0];self->_panel.indexing=indexing>0;[self->_panel updateSnapshot:snapshot status:status];
  };
  NSMenu *menu=NSMenu.new;[menu addItemWithTitle:NSLocalizedString(@"Update",@"Menu bar menu item; shown only when an update is ready") action:@selector(installUpdate:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Search",@"Menu bar menu item that opens the search panel; keep it short") action:@selector(search:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Clipboard History",@"Menu bar menu item that opens the clipboard history; keep it short") action:@selector(history:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Welcome…",@"Menu bar menu item that opens the Welcome window; keep it short") action:@selector(welcome:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Settings…",@"Menu bar menu item; keep it short") action:@selector(settings:) keyEquivalent:@","];[menu addItemWithTitle:NSLocalizedString(@"Refresh Catalog",@"Menu item and Settings button: scan the search locations again") action:@selector(refresh:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Clear Clipboard History",@"Menu bar menu item; keep it short") action:@selector(clearHistory:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Open at Login",@"Menu bar menu item with a check mark: start Superhound when the user logs in") action:@selector(loginItem:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Enter License…",@"Menu bar menu item; keep it short") action:@selector(license:) keyEquivalent:@""];[menu addItem:NSMenuItem.separatorItem];[menu addItemWithTitle:NSLocalizedString(@"About Superhound",@"Menu bar menu item; keep it short") action:@selector(about:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Check for Updates…",@"Menu bar menu item; keep it short") action:@selector(checkUpdates:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Check for Updates Automatically",@"Menu bar menu item with a check mark") action:@selector(automaticUpdates:) keyEquivalent:@""];[menu addItem:NSMenuItem.separatorItem];[menu addItemWithTitle:NSLocalizedString(@"Uninstall Superhound…",@"Menu bar menu item; keep it short") action:@selector(uninstall:) keyEquivalent:@""];[menu addItemWithTitle:NSLocalizedString(@"Quit Superhound",@"Menu bar menu item; keep it short") action:@selector(terminate:) keyEquivalent:@"q"];
- for(NSMenuItem *item in menu.itemArray)if(item.action!=@selector(terminate:))item.target=self;_panel.appMenu=menu;
+ NSMenu *feedback=NSMenu.new;[feedback addItemWithTitle:NSLocalizedString(@"Write a Review…",@"Feedback menu item; it opens a form on superhound.app") action:@selector(feedback:) keyEquivalent:@""].representedObject=@"review";[feedback addItemWithTitle:NSLocalizedString(@"Request a Feature…",@"Feedback menu item; it opens a form on superhound.app") action:@selector(feedback:) keyEquivalent:@""].representedObject=@"feature";[feedback addItemWithTitle:NSLocalizedString(@"Report a Problem…",@"Feedback menu item; it opens a form on superhound.app") action:@selector(feedback:) keyEquivalent:@""].representedObject=@"problem";
+ for(NSMenuItem *item in feedback.itemArray)item.target=self;[menu insertItemWithTitle:NSLocalizedString(@"Feedback",@"Link in the panel footer and menu bar menu item with a submenu; keep it short") action:nil keyEquivalent:@"" atIndex:[menu indexOfItemWithTarget:nil andAction:@selector(about:)]].submenu=feedback;_panel.feedbackMenu=feedback;
+ for(NSMenuItem *item in menu.itemArray)if(item.action && item.action!=@selector(terminate:))item.target=self;_panel.appMenu=menu;
  _statusItem=[NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
  // The hound template takes the menu bar's color in light and dark mode.
  NSImage *hound=[NSBundle.mainBundle imageForResource:@"LogoTemplate"];hound.size=NSMakeSize(18,18);hound.template=YES;hound.accessibilityDescription=@"Superhound";_statusItem.button.image=hound?:[NSImage imageWithSystemSymbolName:@"magnifyingglass.circle.fill" accessibilityDescription:@"Superhound"];
@@ -62,11 +66,25 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
  NSMenuItem *edit=NSMenuItem.new;edit.title=NSLocalizedString(@"Edit",@"Standard Edit menu title");NSMenu *editMenu=[[NSMenu alloc] initWithTitle:edit.title];[editMenu addItemWithTitle:NSLocalizedString(@"Undo",@"Standard Edit menu item") action:@selector(undo:) keyEquivalent:@"z"];[editMenu addItemWithTitle:NSLocalizedString(@"Redo",@"Standard Edit menu item") action:@selector(redo:) keyEquivalent:@"Z"];[editMenu addItem:NSMenuItem.separatorItem];[editMenu addItemWithTitle:NSLocalizedString(@"Cut",@"Standard Edit menu item") action:@selector(cut:) keyEquivalent:@"x"];[editMenu addItemWithTitle:NSLocalizedString(@"Copy",@"Menu item verb: copy to the clipboard") action:@selector(copy:) keyEquivalent:@"c"];[editMenu addItemWithTitle:NSLocalizedString(@"Paste",@"Menu item and footer hint verb: paste the text") action:@selector(paste:) keyEquivalent:@"v"];[editMenu addItemWithTitle:NSLocalizedString(@"Select All",@"Standard Edit menu item") action:@selector(selectAll:) keyEquivalent:@"a"];edit.submenu=editMenu;[main addItem:edit];NSApp.mainMenu=main;
  [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(wake:) name:NSWorkspaceDidWakeNotification object:nil];
  [_library start];[_updater start];
+ // Both alerts run from the run loop, one after the other: launch ends first, and catalog updates continue under them.
+ if([_updater finished])[self performSelector:@selector(showUpdated) withObject:nil afterDelay:0];
  // The key keeps its old name, so users of a version that opened Settings once do not see the Welcome window after an update.
  if(![NSUserDefaults.standardUserDefaults boolForKey:@"setupShown"]){[_welcome show];[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"setupShown"];}
+ // The first launch has the Spotlight switch in the Welcome window.
+ else if(_hotKey.spotlightConflict && ![NSUserDefaults.standardUserDefaults boolForKey:@"spotlightOffered"])[self performSelector:@selector(offerSpotlight) withObject:nil afterDelay:0];
  // Registered once; later launches respect the choice made in the menu or System Settings.
  if(![NSUserDefaults.standardUserDefaults boolForKey:@"loginItemOffered"]){[SMAppService.mainAppService registerAndReturnError:nil];[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"loginItemOffered"];}
  SHMeasure(@"launch_delegate_to_ready",launched);
+}
+// The search shortcut stops while the message is open, so ⌘Space does not open the panel under it.
+- (void)showUpdated {[_hotKey pause];[_updater showFinished];[_hotKey registerSaved];}
+// Asked once. The search shortcut stops while the alert is open, so ⌘Space does not open the panel under it.
+- (void)offerSpotlight {
+ [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"spotlightOffered"];[NSApp activateIgnoringOtherApps:YES];NSAlert *alert=NSAlert.new;alert.messageText=NSLocalizedString(@"Spotlight also uses ⌘Space",@"Title of the alert at launch when Spotlight and Superhound have the same shortcut");
+ alert.informativeText=NSLocalizedString(@"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings.",@"Text of the alert at launch when Spotlight and Superhound have the same shortcut");
+ [alert addButtonWithTitle:NSLocalizedString(@"Use ⌘Space in place of Spotlight",@"Settings check box")];[alert addButtonWithTitle:NSLocalizedString(@"Not Now",@"Alert button")].keyEquivalent=@"\e";
+ [_hotKey pause];BOOL replace=[alert runModal]==NSAlertFirstButtonReturn,saved=!replace || [_hotKey replaceSpotlight:YES];if(!_hotKey.registered)[_hotKey registerSaved];
+ if(!saved)[_settings show];
 }
 - (void)search:(id)sender {(void)sender;[_panel toggle];}
 - (void)history:(id)sender {(void)sender;[_panel toggleHistory];}
@@ -86,8 +104,13 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
 - (void)automaticUpdates:(id)sender {(void)sender;_updater.automatic=!_updater.automatic;}
 - (void)about:(id)sender {
  (void)sender;[NSApp activateIgnoringOtherApps:YES];
- NSString *credits=_license.licensed?NSLocalizedString(@"Supporter License for this Mac.",@"About window credits"):NSLocalizedString(@"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development.",@"About window credits");
+ NSString *credits=_license.licensed?NSLocalizedString(@"Supporter License for this Mac.",@"About window credits"):NSLocalizedString(@"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development.",@"About window credits");
  [NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionCredits:[[NSAttributedString alloc] initWithString:credits attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:11],NSForegroundColorAttributeName:NSColor.secondaryLabelColor}]}];
+}
+// The form is a page in the browser, in the app's language; the app itself sends nothing.
+- (void)feedback:(NSMenuItem *)sender {
+ NSString *language=NSBundle.mainBundle.preferredLocalizations.firstObject?:@"en",*prefix=[language isEqual:@"en"]?@"":[@"/" stringByAppendingString:language.lowercaseString];
+ [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:[NSString stringWithFormat:@"https://superhound.app%@/feedback?kind=%@&v=%@",prefix,sender.representedObject,[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"]]]];
 }
 - (void)welcome:(id)sender {(void)sender;[_welcome show];}
 - (void)settings:(id)sender {(void)sender;[_settings show];}
@@ -114,8 +137,13 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
   [d removePersistentDomainForName:NSBundle.mainBundle.bundleIdentifier];
   NSURL *app=NSBundle.mainBundle.bundleURL,*folder=app.URLByDeletingLastPathComponent;
   for(NSURL *item in [files contentsOfDirectoryAtURL:folder includingPropertiesForKeys:nil options:0 error:nil])if([item.lastPathComponent hasPrefix:@".superhound-backup."])[files trashItemAtURL:item resultingItemURL:nil error:nil];
-  [files trashItemAtURL:app resultingItemURL:nil error:nil];[NSApp terminate:nil];
+  [files trashItemAtURL:app resultingItemURL:nil error:nil];self->_uninstalled=YES;[NSApp terminate:nil];
  }];
+}
+// While Superhound is closed, or does not open at login, ⌘Space opens Spotlight. An uninstall already did this under the saved keys, which it then removed.
+- (void)applicationWillTerminate:(NSNotification *)notification {
+ (void)notification;if(_uninstalled)return;NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
+ if(SHSpotlightTakenOver(SHHotKey.spotlightHotKeys,[d integerForKey:@"shortcutCode"],[d integerForKey:@"shortcutModifiers"]) && [SHHotKey setSpotlightEnabled:YES])[d setBool:YES forKey:@"spotlightReturned"];
 }
 - (void)wake:(NSNotification *)notification {(void)notification;[_library refresh];}
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)flag {(void)sender;(void)flag;[_panel toggle];return NO;}

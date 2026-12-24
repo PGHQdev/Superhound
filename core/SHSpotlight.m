@@ -11,4 +11,10 @@ NSDictionary *SHSpotlightHotKeys(NSDictionary *hotKeys,BOOL enabled){
  if([entry isKindOfClass:NSDictionary.class] && [entry[@"value"] isKindOfClass:NSDictionary.class]){NSMutableDictionary *changed=[entry mutableCopy];changed[@"enabled"]=@(enabled);keys[SHSpotlightEntry]=changed;}else keys[SHSpotlightEntry]=Default(enabled);
  return keys;
 }
+BOOL SHSpotlightConflict(NSDictionary *hotKeys,NSInteger code,NSInteger modifiers){
+ if(!SHSpotlightEnabled(hotKeys) || code!=49 || modifiers!=256)return NO;
+ id entry=[hotKeys isKindOfClass:NSDictionary.class]?hotKeys[SHSpotlightEntry]:nil,value=[entry isKindOfClass:NSDictionary.class]?entry[@"value"]:nil,keys=[value isKindOfClass:NSDictionary.class]?value[@"parameters"]:nil;
+ if(![keys isKindOfClass:NSArray.class] || [keys count]<3 || ![keys[1] isKindOfClass:NSNumber.class] || ![keys[2] isKindOfClass:NSNumber.class])return YES;
+ return [keys[1] integerValue]==49 && [keys[2] integerValue]==1048576;
+}
 BOOL SHSpotlightTakenOver(NSDictionary *hotKeys,NSInteger code,NSInteger modifiers){return !SHSpotlightEnabled(hotKeys) && code==49 && modifiers==256;}

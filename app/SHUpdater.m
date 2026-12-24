@@ -7,6 +7,26 @@ BOOL SHRelaunch(NSURL *url) {
  if(![task launchAndReturnError:nil])return NO;[NSApp terminate:nil];return YES;
 }
 static NSString *Version(void){return NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]?:@"";}
+// The part of Markdown that release-notes.md uses: ## headings, - items, and bold text.
+static NSAttributedString *Styled(NSString *markdown) {
+ NSMutableAttributedString *all=NSMutableAttributedString.new;NSAttributedStringMarkdownParsingOptions *options=NSAttributedStringMarkdownParsingOptions.new;options.interpretedSyntax=NSAttributedStringMarkdownInterpretedSyntaxInlineOnlyPreservingWhitespace;
+ for(NSString *line in [markdown componentsSeparatedByString:@"\n"]){
+  if(!line.length)continue;BOOL heading=[line hasPrefix:@"## "],item=[line hasPrefix:@"- "];NSString *text=heading?[line substringFromIndex:3]:item?[@"•\t" stringByAppendingString:[line substringFromIndex:2]]:line;
+  NSMutableAttributedString *part=[[NSMutableAttributedString alloc] initWithMarkdownString:text options:options baseURL:nil error:nil]?:[[NSMutableAttributedString alloc] initWithString:text];
+  if(all.length)[all.mutableString appendString:@"\n"];NSRange range=NSMakeRange(0,part.length);
+  NSMutableParagraphStyle *style=NSMutableParagraphStyle.new;style.paragraphSpacing=6;if(item){style.headIndent=14;style.tabStops=@[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentNatural location:14 options:@{}]];}
+  [part addAttributes:@{NSFontAttributeName:heading?[NSFont boldSystemFontOfSize:13]:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.labelColor,NSParagraphStyleAttributeName:style} range:range];
+  [part enumerateAttribute:NSInlinePresentationIntentAttributeName inRange:range options:0 usingBlock:^(NSNumber *intent,NSRange r,BOOL *stop){(void)stop;if(intent.unsignedIntegerValue&NSInlinePresentationIntentStronglyEmphasized)[part addAttribute:NSFontAttributeName value:[NSFont boldSystemFontOfSize:12] range:r];}];
+  [all appendAttributedString:part];
+ }
+ return all;
+}
+// As tall as the notes, up to 240 points; longer notes scroll.
+static NSView *NotesView(NSString *markdown) {
+ NSTextView *text=[[NSTextView alloc] initWithFrame:NSMakeRect(0,0,400,0)];text.editable=NO;text.drawsBackground=NO;text.textContainerInset=NSMakeSize(4,8);[text.textStorage setAttributedString:Styled(markdown)];
+ [text.layoutManager ensureLayoutForTextContainer:text.textContainer];CGFloat height=ceil(NSHeight([text.layoutManager usedRectForTextContainer:text.textContainer]))+16;text.frame=NSMakeRect(0,0,400,height);
+ NSScrollView *scroll=[[NSScrollView alloc] initWithFrame:NSMakeRect(0,0,400,MIN(height,240))];scroll.documentView=text;scroll.hasVerticalScroller=height>240;scroll.drawsBackground=NO;scroll.accessibilityIdentifier=@"superhound.updated.notes";return scroll;
+}
 - (instancetype)init {
  if((self=[super init])){
   NSURLSessionConfiguration *configuration=NSURLSessionConfiguration.ephemeralSessionConfiguration;configuration.timeoutIntervalForRequest=30;configuration.timeoutIntervalForResource=600;_session=[NSURLSession sessionWithConfiguration:configuration];
@@ -67,5 +87,14 @@ static NSString *Version(void){return NSBundle.mainBundle.infoDictionary[@"CFBun
    if(!SHRelaunch(installed))Tell(NSLocalizedString(@"Superhound is updated",nil),NSLocalizedString(@"Quit Superhound and open it again to use the new version.",nil));
   });
  }] resume];
+}
+- (BOOL)finished {
+ NSUserDefaults *d=NSUserDefaults.standardUserDefaults;NSInteger build=[NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"] integerValue];
+ BOOL finished=SHUpdateFinished([d integerForKey:@"launchedBuild"],build,[d boolForKey:@"setupShown"]);[d setInteger:build forKey:@"launchedBuild"];return finished;
+}
+- (void)showFinished {
+ NSString *notes=SHReleaseNotes([NSString stringWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"release-notes" withExtension:@"md"] encoding:NSUTF8StringEncoding error:nil],Version());
+ [NSApp activateIgnoringOtherApps:YES];NSAlert *alert=NSAlert.new;alert.messageText=NSLocalizedString(@"Superhound is updated",nil);alert.informativeText=[NSString stringWithFormat:NSLocalizedString(@"You now have version %@.",@"Text of the message after an update; the argument is a version number such as 0.5.0"),Version()];
+ if(notes)alert.accessoryView=NotesView(notes);[alert runModal];
 }
 @end

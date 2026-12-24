@@ -45,7 +45,7 @@ static CGFloat RowHeight(NSArray *row){CGFloat height=0;for(NSUInteger i=1;i<row
 }
 // The Spotlight switch shows when the search shortcut is ⌘Space and Spotlight still has ⌘Space; it stays while the window is open, so a click does not move the rows.
 - (void)show {
- _shown=YES;_spotlight.hidden=_spotlightNote.hidden=!(_hotKey.commandSpace && SHSpotlightEnabled(SHHotKey.spotlightHotKeys));
+ _shown=YES;_spotlight.hidden=_spotlightNote.hidden=!_hotKey.spotlightConflict;
  [_table reloadData];[self refresh];[NSApp activateIgnoringOtherApps:YES];[self.window makeKeyAndOrderFront:nil];
 }
 // Shortcut changes in Settings show when the window becomes key again.

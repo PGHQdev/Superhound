@@ -33,9 +33,7 @@ Open any app, even with a typo. Find your files. Get back anything you copied.
 
 <a href="https://www.producthunt.com/products/superhound?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-superhound" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1287375&amp;theme=dark&amp;t=1792555482711"><img alt="Superhound - Spotlight, but it actually finds things | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1287375&amp;theme=light&amp;t=1792555482711"></picture></a>
 <a href="https://macbase.app/apps/superhound?ref=badge" target="_blank" rel="noopener">
-  <img src="https://macbase.app/badge/featured-on-macbase-dark.svg"
-       alt="Superhound is featured on MacBase"
-       height="72" style="height:72px;width:auto">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://macbase.app/badge/featured-on-macbase-dark.svg"><img alt="Superhound is featured on MacBase" height="72" src="https://macbase.app/badge/featured-on-macbase.svg"></picture>
 </a>
 
 </div>
@@ -51,7 +49,7 @@ Open any app, even with a typo. Find your files. Get back anything you copied.
 | 🪶 **Light** | A 0.7 MB download and 1.4 MB on disk. 39 MB of RAM after launch, with 48,000 files indexed. Under 0.2% CPU when idle. |
 | 🔒 **Private** | Works offline. Reads file names, never file contents. No account, no tracking. |
 | 🧠 **Smart** | Forgives typos, ignores accents, and learns which results you open. |
-| 💸 **Free** | Every feature, with no time limit. A Supporter License, $10 once at launch (regular price $15) for 3 Macs, supports development. No subscription. |
+| 💸 **Free** | Every feature, with no time limit. A Supporter License, $10 once for 3 Macs, supports development. No subscription. |
 
 ## 🆚 Superhound and Raycast
 
@@ -90,11 +88,11 @@ You need a Mac with Apple Silicon and macOS 15 or later. Paste this in Terminal 
 curl -fsSL https://superhound.app/install | sh
 ```
 
-The command downloads Superhound, checks it against the published SHA-256 checksum, puts it in `~/Applications`, and opens it. It does not ask for your password. [Read the script](https://superhound.app/install) before you run it.
+The command downloads Superhound, checks it against the published SHA-256 checksum, puts it in `/Applications`, and opens it. It does not ask for your password. [Read the script](https://superhound.app/install) before you run it.
 
 When it is done, Terminal shows **Superhound is installed.**, a hound appears in your menu bar, and a Welcome window helps you choose a shortcut, add your folders, and try a first search. At first, Superhound searches apps only; it finds your files after you add their folders.
 
-Superhound is free, with every feature and no time limit. The panel shows **♥ Become a Supporter**, and a reminder every tenth time you open it. A Supporter License supports development: **$10 once at launch** (regular price $15), **for 3 Macs**, with a 14-day refund, at [superhound.app](https://superhound.app/buy). To activate, choose **Enter License…** from the menu bar.
+Superhound is free, with every feature and no time limit. The panel shows **♥ Become a Supporter**, and an occasional reminder. A Supporter License supports development: **$10 once**, **for 3 Macs**, with a 14-day refund, at [superhound.app](https://superhound.app/buy). To activate, choose **Enter License…** from the menu bar.
 
 <details>
 <summary><b>What the install script checks, and why Terminal</b></summary>
@@ -173,7 +171,7 @@ Yes. Superhound opens apps, files, and System Settings panes like Spotlight, and
 
 <br>
 
-Nothing. Every feature works with no time limit. It shows a reminder every tenth time you open the panel. A Supporter License supports development, removes the reminder, and shows **♥ Supporter** in the panel: $10 once at launch (regular price $15), for 3 Macs. Refunds are open for 14 days, for any reason.
+Nothing. Every feature works with no time limit. It shows an occasional reminder. A Supporter License supports development, removes the reminder, and shows **♥ Supporter** in the panel: $10 once, for 3 Macs. Refunds are open for 14 days, for any reason.
 
 </details>
 
@@ -182,7 +180,7 @@ Nothing. Every feature works with no time limit. It shows a reminder every tenth
 
 <br>
 
-Yes. Superhound changes Spotlight only if you turn on **Use ⌘Space in place of Spotlight**. Turning it off, or **Uninstall Superhound…**, gives ⌘Space back.
+Yes. Superhound changes Spotlight only if you choose **Use ⌘Space in place of Spotlight**, in Settings or when Superhound asks. Turning it off, or **Uninstall Superhound…**, gives ⌘Space back.
 
 </details>
 
@@ -229,7 +227,7 @@ Superhound is an early version. It checks for updates once a day, and you instal
 
 <br>
 
-Open **Settings…** from the menu bar and turn on **Use ⌘Space in place of Spotlight**. Superhound turns off Spotlight's ⌘Space shortcut and takes ⌘Space.
+Open **Settings…** from the menu bar and turn on **Use ⌘Space in place of Spotlight**. Superhound turns off Spotlight's ⌘Space shortcut and takes ⌘Space. When you quit Superhound, ⌘Space opens Spotlight until you open Superhound again.
 
 To give ⌘Space back to Spotlight, turn the switch off. Superhound then moves to ⌥Space, or keeps its keys when ⌥Space is in use.
 
@@ -281,7 +279,7 @@ To activate, click **Become a Supporter** at the bottom of the panel, or choose 
 
 <br>
 
-Superhound checks for a new version once a day. When there is one, the panel shows **Update to** and the menu shows **Update to…**. Superhound downloads the update, checks that it has the Superhound signature, and opens again. It keeps the previous version in `~/Applications/.superhound-backup.*`. To go back, quit Superhound and put that `previous.app` in place of `~/Applications/Superhound.app`.
+Superhound checks for a new version once a day. When there is one, the panel shows **Update to** and the menu shows **Update to…**. Superhound downloads the update, checks that it has the Superhound signature, and opens again. It keeps the previous version in `/Applications/.superhound-backup.*`. To go back, quit Superhound and put that `previous.app` in place of `/Applications/Superhound.app`.
 
 To turn off the daily check, turn off **Check for Updates Automatically** in the menu. **Check for Updates…** checks at once.
 
@@ -330,7 +328,7 @@ If the app does not open, paste this in Terminal. It does the same:
 curl -fsSL https://superhound.app/uninstall | sh
 ```
 
-If you dragged Superhound to the Trash, Spotlight's ⌘Space stays off. Run the command above, or turn on **Show Spotlight search** in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**.
+If you dragged Superhound to the Trash and ⌘Space does not open Spotlight, run the command above, or turn on **Show Spotlight search** in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**.
 
 </details>
 
@@ -348,7 +346,7 @@ git clone https://github.com/PGHQdev/superhound.git
 cd superhound
 scripts/build.sh
 scripts/install.sh .build/Superhound.app
-open ~/Applications/Superhound.app
+open /Applications/Superhound.app
 ```
 
 A build from source cannot update itself. To update it, pull the latest code, quit Superhound, and run the same build and install commands. It has a local signature, so macOS can ask for Accessibility again after you install a new build. If paste stops working, remove Superhound in **System Settings → Privacy & Security → Accessibility** and add it again.

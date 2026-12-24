@@ -19,6 +19,8 @@
 @property(nonatomic,readonly) BOOL registered;
 // YES when the saved keys are ⌘Space.
 @property(nonatomic,readonly) BOOL commandSpace;
+// YES when these keys are registered on ⌘Space and Spotlight has ⌘Space too.
+@property(nonatomic,readonly) BOOL spotlightConflict;
 // Moves these keys from ⌘Space to ⌥Space when ⌥Space registers; status names the result.
 - (void)leaveCommandSpace;
 // For the search shortcut. YES turns off Spotlight's ⌘Space and gives ⌘Space to these keys; NO gives it back to Spotlight and moves these keys to ⌥Space when ⌥Space is free.

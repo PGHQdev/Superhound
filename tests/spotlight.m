@@ -13,5 +13,8 @@ int main(void){@autoreleasepool{
  Check(!SHSpotlightEnabled(SHSpotlightHotKeys(nil,NO)) && SHSpotlightHotKeys((NSDictionary *)@[],YES).count==1,"no hot keys gives one entry");
  Check(SHSpotlightTakenOver(@{@"64":off},49,256),"off with Superhound on ⌘Space is taken over");
  Check(!SHSpotlightTakenOver(@{@"64":off},49,2048) && !SHSpotlightTakenOver(@{@"64":off},11,256) && !SHSpotlightTakenOver(@{},49,256),"other keys or Spotlight on is not taken over");
- puts("PASS spotlight: enabled flag, kept keys and entries, damaged entries, takeover rule");
+ NSDictionary *command=@{@"enabled":@YES,@"value":off[@"value"]},*moved=@{@"enabled":@YES,@"value":custom[@"value"]};
+ Check(SHSpotlightConflict(@{@"64":command},49,256) && SHSpotlightConflict(nil,49,256) && SHSpotlightConflict(@{@"64":@"damaged"},49,256) && SHSpotlightConflict(@{@"64":@{@"enabled":@YES,@"value":@{@"parameters":@[@32]}}},49,256),"both on ⌘Space is a conflict, also with a missing or damaged entry");
+ Check(!SHSpotlightConflict(@{@"64":off},49,256) && !SHSpotlightConflict(@{@"64":moved},49,256) && !SHSpotlightConflict(@{@"64":command},49,2048) && !SHSpotlightConflict(@{@"64":command},11,256),"Spotlight off, Spotlight on other keys, or Superhound on other keys is no conflict");
+ puts("PASS spotlight: enabled flag, kept keys and entries, damaged entries, conflict and takeover rules");
 }return 0;}

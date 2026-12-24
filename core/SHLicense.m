@@ -13,6 +13,7 @@ NSString *SHLicenseDevice(NSString *hardwareUUID){
  NSData *digest=SHA256([[@"superhound:" stringByAppendingString:hardwareUUID?:@""] dataUsingEncoding:NSUTF8StringEncoding]);const uint8_t *b=digest.bytes;
  NSMutableString *hex=NSMutableString.string;for(NSUInteger i=0;i<digest.length;i++)[hex appendFormat:@"%02x",b[i]];return hex;
 }
+NSInteger SHReminderDays(NSTimeInterval now,NSTimeInterval since,NSInteger uses) {NSInteger days=since>0 && now>since?(NSInteger)((now-since)/86400):0;return days>=7 && uses>=10?days:0;}
 @implementation SHLicense {NSURL *_url;SecKeyRef _public;NSString *_key;}
 - (instancetype)initWithURL:(NSURL *)url publicKey:(NSData *)publicKey device:(NSString *)device {
  if((self=[super init])){
