@@ -94,8 +94,8 @@
 /* No comment */
 "Apps are included automatically. Files are searched only inside folders you select. File contents stay unread." = "Apps are included automatically. Files are searched only inside folders you select. File contents stay unread.";
 
-/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short
-   Title of the alert that asks for a license every tenth opening */
+/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short
+   Title of the alert that asks for a license at most once a week */
 "Become a Supporter" = "Become a Supporter";
 
 /* Alert button */
@@ -242,7 +242,7 @@
 "Folder settings could not be saved. Check available disk space." = "Folder settings could not be saved. Check available disk space.";
 
 /* About window credits */
-"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development." = "Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development.";
+"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development." = "Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development.";
 
 /* Button that opens the purchase page */
 "Get a Supporter License" = "Get a Supporter License";
@@ -512,9 +512,6 @@
 "Superhound is already licensed" = "Superhound is already licensed";
 
 /* No comment */
-"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development." = "Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development.";
-
-/* No comment */
 "Superhound is licensed" = "Superhound is licensed";
 
 /* No comment */
@@ -534,6 +531,9 @@
 
 /* Tooltip of the menu bar icon */
 "Superhound — Search apps and files" = "Superhound — Search apps and files";
+
+/* Button of the weekly reminder that opens the purchase page; keep it short */
+"Support for $10" = "Support for $10";
 
 /* Label in the panel footer of a licensed copy, after a heart; keep it short */
 "Supporter" = "Supporter";
@@ -726,6 +726,9 @@
 
 /* Text of the message after an update; the argument is a version number such as 0.5.0 */
 "You now have version %@." = "You now have version %@.";
+
+/* Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more */
+"You used Superhound %@ times in the last %@ days. If it saves you time, please support it." = "You used Superhound %@ times in the last %@ days. If it saves you time, please support it.";
 
 /* Heading at the top of Settings */
 "Your apps. Your folders. A shortcut away." = "Your apps. Your folders. A shortcut away.";

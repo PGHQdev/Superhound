@@ -1,3 +1,4 @@
+#import "SHLicense.h"
 #import "SHSearchPanelController.h"
 #import "SHMetrics.h"
 #import "SHAnswer.h"
@@ -188,7 +189,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
 }
 // A licensed copy shows Supporter as a thank-you; an unlicensed one shows Become a Supporter, which opens the license key window.
 - (void)setLicensed:(BOOL)licensed {
- _licensed=licensed;NSString *title=licensed?NSLocalizedString(@"Supporter",@"Label in the panel footer of a licensed copy, after a heart; keep it short"):NSLocalizedString(@"Become a Supporter",@"Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short");
+ _licensed=licensed;if(licensed)for(NSString *key in @[@"reminderSince",@"reminderUses"])[NSUserDefaults.standardUserDefaults removeObjectForKey:key];NSString *title=licensed?NSLocalizedString(@"Supporter",@"Label in the panel footer of a licensed copy, after a heart; keep it short"):NSLocalizedString(@"Become a Supporter",@"Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short");
  _support.attributedTitle=[[NSAttributedString alloc] initWithString:title attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.systemYellowColor}];_support.accessibilityLabel=title;_support.action=licensed?nil:@selector(enterLicense:);
  _support.toolTip=licensed?NSLocalizedString(@"Thank you for supporting Superhound.",@"Tooltip of the Supporter label in the panel footer"):NSLocalizedString(@"Enter your license key, or get a Supporter License.",@"Tooltip of the Become a Supporter link in the panel footer");
  [self hover:NO];[self layoutFooter];
@@ -226,11 +227,14 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  [_field selectText:nil];[self search:YES];SHMeasure(@"panel_activation",activated);
  if(!open && !_licensed)[self remind];
 }
-// Every tenth opening asks for a license. Return does nothing, so a fast Return press cannot open the purchase page.
+// At most once a week, an opening asks for a license and says how often the user used a result since the last time; the count stays in the defaults of this Mac. Return does nothing, so a fast Return press cannot open the purchase page.
 - (void)remind {
- NSUserDefaults *d=NSUserDefaults.standardUserDefaults;NSInteger opens=[d integerForKey:@"unlicensedOpens"]+1;[d setInteger:opens forKey:@"unlicensedOpens"];if(opens%10)return;
- NSAlert *alert=NSAlert.new;alert.messageText=NSLocalizedString(@"Become a Supporter",@"Title of the alert that asks for a license every tenth opening");alert.informativeText=NSLocalizedString(@"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development.",nil);
- NSButton *buy=[alert addButtonWithTitle:NSLocalizedString(@"Get a Supporter License",@"Button that opens the purchase page")];buy.keyEquivalent=@"";NSButton *later=[alert addButtonWithTitle:NSLocalizedString(@"Not Now",@"Alert button")];later.keyEquivalent=@"\e";
+ NSUserDefaults *d=NSUserDefaults.standardUserDefaults;NSTimeInterval now=NSDate.date.timeIntervalSince1970,since=[d doubleForKey:@"reminderSince"];NSInteger uses=[d integerForKey:@"reminderUses"],days=SHReminderDays(now,since,uses);
+ // The count starts at the first opening, after each reminder, and when the clock went back.
+ if(days || since<=0 || since>now){[d setDouble:now forKey:@"reminderSince"];[d setInteger:0 forKey:@"reminderUses"];}
+ if(!days)return;
+ NSAlert *alert=NSAlert.new;alert.messageText=NSLocalizedString(@"Become a Supporter",@"Title of the alert that asks for a license at most once a week");alert.informativeText=[NSString stringWithFormat:NSLocalizedString(@"You used Superhound %@ times in the last %@ days. If it saves you time, please support it.",@"Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more"),Count((NSUInteger)uses),Count((NSUInteger)days)];
+ NSButton *buy=[alert addButtonWithTitle:NSLocalizedString(@"Support for $10",@"Button of the weekly reminder that opens the purchase page; keep it short")];buy.keyEquivalent=@"";NSButton *later=[alert addButtonWithTitle:NSLocalizedString(@"Not Now",@"Alert button")];later.keyEquivalent=@"\e";
  [alert beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response){if(response==NSAlertFirstButtonReturn)[self buy:nil];else [self.window makeFirstResponder:self->_field];}];
 }
 - (void)dismiss:(BOOL)restore {
@@ -416,6 +420,7 @@ static BOOL Located(NSDictionary *result){return ![@[@"command",@"emoji",@"answe
 - (void)menuNeedsUpdate:(NSMenu *)menu {[menu removeAllItems];NSInteger row=_table.clickedRow;if(!_pending && row>=0 && row<(NSInteger)_results.count)[self addActionsFor:_results[(NSUInteger)row] to:menu];}
 - (void)chooseAction:(NSMenuItem *)item {NSDictionary *choice=item.representedObject;[self perform:choice[@"action"] result:choice[@"result"] application:choice[@"application"]];}
 - (void)perform:(NSString *)action result:(NSDictionary *)result application:(NSURL *)application {
+ if(!_licensed && ![@[@"forget",@"quickLook",@"trash"] containsObject:action]){NSUserDefaults *d=NSUserDefaults.standardUserDefaults;[d setInteger:[d integerForKey:@"reminderUses"]+1 forKey:@"reminderUses"];}
  // A clipboard item is copied again; Return also pastes it, and Command-Return only copies.
  if([result[@"type"] isEqual:@"clipboard"]){
   if([action isEqual:@"forget"]){NSUInteger i=[_results indexOfObjectIdenticalTo:result];NSDictionary *next=i==NSNotFound?nil:i+1<_results.count?_results[i+1]:i>0?_results[i-1]:nil;

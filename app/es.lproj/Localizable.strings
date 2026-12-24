@@ -235,7 +235,7 @@
 "Folder settings could not be saved. Check available disk space." = "No se han podido guardar los ajustes de carpetas. Comprueba el espacio disponible en el disco.";
 
 /* About window credits */
-"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development." = "Gratis, con todas las funciones. Una licencia de colaborador, $15 en un pago único para 3 Mac en superhound.app, apoya el desarrollo.";
+"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development." = "Gratis, con todas las funciones. Una licencia de colaborador, $10 en un pago único para 3 Mac en superhound.app, apoya el desarrollo.";
 
 /* Button that opens the purchase page */
 "Get a Supporter License" = "Obtener licencia de colaborador";
@@ -507,8 +507,11 @@
 /* No comment */
 "Superhound is already licensed" = "Superhound ya tiene licencia";
 
-/* No comment */
-"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development." = "Superhound es gratis, y todas las funciones siguen disponibles. Una licencia de colaborador, $15 en un pago único para 3 Mac, apoya el desarrollo.";
+/* Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more */
+"You used Superhound %@ times in the last %@ days. If it saves you time, please support it." = "Has usado Superhound %1$@ veces en los últimos %2$@ días. Si te ahorra tiempo, apóyalo, por favor.";
+
+/* Button of the weekly reminder that opens the purchase page; keep it short */
+"Support for $10" = "Apoyar por $10";
 
 /* No comment */
 "Superhound is licensed" = "Superhound tiene licencia";
@@ -534,8 +537,8 @@
 /* Tooltip of the menu bar icon */
 "Superhound — Search apps and files" = "Superhound — Buscar apps y archivos";
 
-/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short
-   Title of the alert that asks for a license every tenth opening */
+/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short
+   Title of the alert that asks for a license at most once a week */
 "Become a Supporter" = "Hazte colaborador";
 
 /* First item of the language menu: use the macOS language order */

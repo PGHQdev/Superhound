@@ -1,5 +1,5 @@
-# 0.6.4
+# 0.6.5
 
-## New
+## Improved
 
-- 🎉 **See what changed.** After an update, Superhound now tells you that it worked and shows the new version with its changes. The message opens once for each update.
+- ✨ Small improvements to the search panel and the app texts.

@@ -235,7 +235,7 @@
 "Folder settings could not be saved. Check available disk space." = "无法存储文件夹设置。请检查可用磁盘空间。";
 
 /* About window credits */
-"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development." = "免费，包含所有功能。支持者许可证（一次性付费$15，适用于3台Mac，可在superhound.app购买）用于支持开发。";
+"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development." = "免费，包含所有功能。支持者许可证（一次性付费$10，适用于3台Mac，可在superhound.app购买）用于支持开发。";
 
 /* Button that opens the purchase page */
 "Get a Supporter License" = "获取支持者许可证";
@@ -507,8 +507,11 @@
 /* No comment */
 "Superhound is already licensed" = "Superhound已获得许可";
 
-/* No comment */
-"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development." = "Superhound免费，所有功能均可继续使用。支持者许可证（一次性付费$15，适用于3台Mac）用于支持开发。";
+/* Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more */
+"You used Superhound %@ times in the last %@ days. If it saves you time, please support it." = "过去%2$@天里，你使用了Superhound %1$@次。如果它为你节省了时间，请支持它。";
+
+/* Button of the weekly reminder that opens the purchase page; keep it short */
+"Support for $10" = "支付$10支持";
 
 /* No comment */
 "Superhound is licensed" = "Superhound已获得许可";
@@ -534,8 +537,8 @@
 /* Tooltip of the menu bar icon */
 "Superhound — Search apps and files" = "Superhound——搜索App和文件";
 
-/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short
-   Title of the alert that asks for a license every tenth opening */
+/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short
+   Title of the alert that asks for a license at most once a week */
 "Become a Supporter" = "成为支持者";
 
 /* First item of the language menu: use the macOS language order */
