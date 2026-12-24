@@ -67,6 +67,9 @@
 /* No comment */
 "A command has no location in Finder." = "Un comando non ha una posizione nel Finder.";
 
+/* Text of the alert at launch when Spotlight and Superhound have the same shortcut */
+"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings." = "Premendo ⌘Spazio potrebbe aprirsi Spotlight al posto di Superhound. Superhound può disattivare la scorciatoia ⌘Spazio di Spotlight. Puoi cambiare questa scelta più tardi nelle Impostazioni.";
+
 /* Menu bar menu item; keep it short */
 "About Superhound" = "Informazioni su Superhound";
 
@@ -83,7 +86,7 @@
 "Activate Superhound" = "Attiva Superhound";
 
 /* Settings button; 120 points wide */
-"Add Folder…" = "Aggiungi cartella…";
+"Add Folder…" = "Aggiungi…";
 
 /* The argument is the number of items */
 "All %@ copied items are deleted from this Mac. You cannot undo this." = "Tutti i %@ elementi copiati verranno eliminati da questo Mac. L’operazione non può essere annullata.";
@@ -91,8 +94,8 @@
 /* No comment */
 "Apps are included automatically. Files are searched only inside folders you select. File contents stay unread." = "Le app sono incluse automaticamente. I file vengono cercati solo nelle cartelle che selezioni. Il contenuto dei file non viene letto.";
 
-/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the reminder every tenth opening; it opens the license key window; keep it short
-   Title of the alert that asks for a license every tenth opening */
+/* Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short
+   Title of the alert that asks for a license at most once a week */
 "Become a Supporter" = "Diventa sostenitore";
 
 /* Alert button */
@@ -235,11 +238,14 @@
 /* Tooltip of the Become a Supporter link in the panel footer */
 "Enter your license key, or get a Supporter License." = "Inserisci la tua chiave di licenza oppure ottieni una licenza Sostenitore.";
 
+/* Link in the panel footer and menu bar menu item with a submenu; keep it short */
+"Feedback" = "Feedback";
+
 /* No comment */
 "Folder settings could not be saved. Check available disk space." = "Impossibile salvare le impostazioni delle cartelle. Controlla lo spazio disponibile sul disco.";
 
 /* About window credits */
-"Free, with every feature. A Supporter License, $15 once for 3 Macs at superhound.app, supports development." = "Gratuito, con tutte le funzioni. Una licenza Sostenitore, $15 una tantum per 3 Mac su superhound.app, sostiene lo sviluppo.";
+"Free, with every feature. A Supporter License, $10 once for 3 Macs at superhound.app, supports development." = "Gratuito, con tutte le funzioni. Una licenza Sostenitore, $10 una tantum per 3 Mac su superhound.app, sostiene lo sviluppo.";
 
 /* Button that opens the purchase page */
 "Get a Supporter License" = "Ottieni una licenza Sostenitore";
@@ -305,13 +311,13 @@
 "OK" = "OK";
 
 /* Add Folder… is the button title in Settings */
-"Only selected folders are searched. Click Add Folder… to add one." = "Vengono cercate solo le cartelle selezionate. Fai clic su “Aggiungi cartella…” per aggiungerne una.";
+"Only selected folders are searched. Click Add Folder… to add one." = "Vengono cercate solo le cartelle selezionate. Fai clic su “Aggiungi…” per aggiungerne una.";
 
 /* Menu item and footer hint verb: open the selected result; keep it short */
 "Open" = "Apri";
 
 /* Welcome window button; 170 points wide */
-"Open Search Panel" = "Apri pannello di ricerca";
+"Open Search Panel" = "Apri la ricerca";
 
 /* Action menu item with a submenu of apps */
 "Open With" = "Apri con";
@@ -397,6 +403,12 @@
 /* Alert button */
 "Remove Anyway" = "Rimuovi comunque";
 
+/* Feedback menu item; it opens a form on superhound.app */
+"Report a Problem…" = "Segnala un problema…";
+
+/* Feedback menu item; it opens a form on superhound.app */
+"Request a Feature…" = "Proponi una funzione…";
+
 /* System command name in search results: restart the Mac */
 "Restart" = "Riavvia";
 
@@ -437,7 +449,7 @@
 "Search results" = "Risultati della ricerca";
 
 /* Settings button: select the folder again to give access; 135 points wide */
-"Select Again…" = "Seleziona di nuovo…";
+"Select Again…" = "Riseleziona…";
 
 /* Standard Edit menu item */
 "Select All" = "Seleziona tutto";
@@ -465,6 +477,12 @@
 
 /* System command name in search results: turn the display off */
 "Sleep Display" = "Spegni lo schermo";
+
+/* Settings status; the argument is the shortcut ⌘Space; Use ⌘Space in place of Spotlight is the check box under it */
+"Spotlight also uses %@, so a press can open Spotlight. Turn on Use ⌘Space in place of Spotlight." = "Anche Spotlight usa %@, quindi potrebbe aprirsi Spotlight. Attiva “Usa ⌘Spazio al posto di Spotlight”.";
+
+/* Title of the alert at launch when Spotlight and Superhound have the same shortcut */
+"Spotlight also uses ⌘Space" = "Anche Spotlight usa ⌘Spazio";
 
 /* System command name in search results */
 "Start Screen Saver" = "Avvia salvaschermo";
@@ -503,9 +521,6 @@
 "Superhound is already licensed" = "Superhound ha già una licenza";
 
 /* No comment */
-"Superhound is free, and all features keep working. A Supporter License, $15 once for 3 Macs, supports development." = "Superhound è gratuito e tutte le funzioni continuano a funzionare. Una licenza Sostenitore, $15 una tantum per 3 Mac, sostiene lo sviluppo.";
-
-/* No comment */
 "Superhound is licensed" = "Superhound ha una licenza";
 
 /* No comment */
@@ -525,6 +540,9 @@
 
 /* Tooltip of the menu bar icon */
 "Superhound — Search apps and files" = "Superhound — Cerca app e file";
+
+/* Button of the weekly reminder that opens the purchase page; keep it short */
+"Support for $10" = "Sostieni con $10";
 
 /* Label in the panel footer of a licensed copy, after a heart; keep it short */
 "Supporter" = "Sostenitore";
@@ -712,8 +730,20 @@
 /* Menu bar menu item that opens the Welcome window; keep it short */
 "Welcome…" = "Benvenuto…";
 
+/* Feedback menu item; it opens a form on superhound.app */
+"Write a Review…" = "Scrivi una recensione…";
+
+/* Tooltip of the Feedback link in the panel footer */
+"Write a review, request a feature, or report a problem." = "Scrivi una recensione, proponi una funzione o segnala un problema.";
+
 /* The argument is the installed version number */
 "You have version %@. Superhound downloads the update, checks its signature, and opens again." = "Hai la versione %@. Superhound scarica l’aggiornamento, verifica la firma e si riapre.";
+
+/* Text of the message after an update; the argument is a version number such as 0.5.0 */
+"You now have version %@." = "Ora hai la versione %@.";
+
+/* Text of the weekly reminder; the arguments are the number of uses, 10 or more, and the number of days, 7 or more */
+"You used Superhound %@ times in the last %@ days. If it saves you time, please support it." = "Hai usato Superhound %1$@ volte negli ultimi %2$@ giorni. Se ti fa risparmiare tempo, sostienilo.";
 
 /* Heading at the top of Settings */
 "Your apps. Your folders. A shortcut away." = "Le tue app. Le tue cartelle. A una scorciatoia di distanza.";
