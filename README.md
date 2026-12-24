@@ -94,7 +94,7 @@ The command downloads Superhound, checks it against the published SHA-256 checks
 
 When it is done, Terminal shows **Superhound is installed.**, a hound appears in your menu bar, and a Welcome window helps you choose a shortcut, add your folders, and try a first search. At first, Superhound searches apps only; it finds your files after you add their folders.
 
-Superhound is free, with every feature and no time limit. The panel shows **♥ Become a Supporter**, and a reminder at most once a week, first after 7 days. A Supporter License supports development: **$10 once**, **for 3 Macs**, with a 14-day refund, at [superhound.app](https://superhound.app/buy). To activate, choose **Enter License…** from the menu bar.
+Superhound is free, with every feature and no time limit. The panel shows **♥ Become a Supporter**, and an occasional reminder. A Supporter License supports development: **$10 once**, **for 3 Macs**, with a 14-day refund, at [superhound.app](https://superhound.app/buy). To activate, choose **Enter License…** from the menu bar.
 
 <details>
 <summary><b>What the install script checks, and why Terminal</b></summary>
@@ -173,7 +173,7 @@ Yes. Superhound opens apps, files, and System Settings panes like Spotlight, and
 
 <br>
 
-Nothing. Every feature works with no time limit. It shows a reminder at most once a week, first after 7 days. A Supporter License supports development, removes the reminder, and shows **♥ Supporter** in the panel: $10 once, for 3 Macs. Refunds are open for 14 days, for any reason.
+Nothing. Every feature works with no time limit. It shows an occasional reminder. A Supporter License supports development, removes the reminder, and shows **♥ Supporter** in the panel: $10 once, for 3 Macs. Refunds are open for 14 days, for any reason.
 
 </details>
 
