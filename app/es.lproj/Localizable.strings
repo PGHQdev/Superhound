@@ -765,3 +765,13 @@
 
 /* Tooltip of the Supporter label in the panel footer */
 "Thank you for supporting Superhound." = "Gracias por apoyar Superhound.";
+
+"Feedback" = "Comentarios";
+
+"Write a Review…" = "Escribir una reseña…";
+
+"Request a Feature…" = "Proponer una función…";
+
+"Report a Problem…" = "Informar de un problema…";
+
+"Write a review, request a feature, or report a problem." = "Escribe una reseña, propón una función o informa de un problema.";

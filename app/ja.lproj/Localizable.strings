@@ -765,3 +765,13 @@
 
 /* Tooltip of the Supporter label in the panel footer */
 "Thank you for supporting Superhound." = "Superhoundを支援していただきありがとうございます。";
+
+"Feedback" = "フィードバック";
+
+"Write a Review…" = "レビューを書く…";
+
+"Request a Feature…" = "機能をリクエスト…";
+
+"Report a Problem…" = "問題を報告…";
+
+"Write a review, request a feature, or report a problem." = "レビューの投稿、機能のリクエスト、問題の報告ができます。";

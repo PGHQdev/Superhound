@@ -765,3 +765,13 @@
 
 /* Tooltip of the Supporter label in the panel footer */
 "Thank you for supporting Superhound." = "感谢你支持Superhound。";
+
+"Feedback" = "反馈";
+
+"Write a Review…" = "撰写评价…";
+
+"Request a Feature…" = "建议新功能…";
+
+"Report a Problem…" = "报告问题…";
+
+"Write a review, request a feature, or report a problem." = "撰写评价、建议新功能或报告问题。";

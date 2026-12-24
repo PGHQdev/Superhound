@@ -129,7 +129,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  NSMutableSet *_loadingIcons;
  dispatch_queue_t _iconQueue;
  NSURL *_preview;
- NSButton *_support,*_updateLink;
+ NSButton *_support,*_updateLink,*_feedback;
  SHBrandButton *_menuButton;
  NSBox *_tint;
  CGFloat _top,_floor;
@@ -163,6 +163,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  _brand=[NSTextField labelWithString:@"Superhound"];_brand.font=[NSFont systemFontOfSize:12 weight:NSFontWeightMedium];_brand.textColor=NSColor.secondaryLabelColor;_brand.accessibilityElement=NO;[view addSubview:_brand];
  _menuButton=[[SHBrandButton alloc] initWithFrame:NSZeroRect];_menuButton.bordered=NO;_menuButton.transparent=YES;_menuButton.title=@"";_menuButton.target=self;_menuButton.action=@selector(showMenu:);_menuButton.toolTip=NSLocalizedString(@"Settings and more",@"Tooltip of the logo in the panel footer, which opens the app menu");_menuButton.accessibilityLabel=NSLocalizedString(@"Superhound menu",@"VoiceOver label of the logo in the panel footer, which opens the app menu");_menuButton.hovered=^(BOOL hovered){[weak hover:hovered];};[view addSubview:_menuButton];
  _support=[NSButton buttonWithTitle:@"" target:self action:nil];_support.bordered=NO;_support.image=[[NSImage imageWithSystemSymbolName:@"heart.fill" accessibilityDescription:nil] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:10 weight:NSFontWeightRegular]];_support.imagePosition=NSImageLeading;_support.imageHugsTitle=YES;_support.contentTintColor=Gold();[view addSubview:_support];
+ _feedback=[NSButton buttonWithTitle:@"" target:self action:@selector(showFeedback:)];_feedback.bordered=NO;_feedback.attributedTitle=[[NSAttributedString alloc] initWithString:NSLocalizedString(@"Feedback",@"Link in the panel footer and menu bar menu item with a submenu; keep it short") attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.secondaryLabelColor}];_feedback.toolTip=NSLocalizedString(@"Write a review, request a feature, or report a problem.",@"Tooltip of the Feedback link in the panel footer");[view addSubview:_feedback];
  _updateLink=[NSButton buttonWithTitle:@"" target:self action:@selector(openUpdate:)];_updateLink.bordered=NO;_updateLink.hidden=YES;[view addSubview:_updateLink];
  self.licensed=NO;
  return self;
@@ -185,12 +186,16 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  CGFloat height=self.fittingHeight;if(height>=NSHeight(self.window.frame) || !self.window.isVisible)[self resize];else {[self place];[self performSelector:@selector(resize) withObject:nil afterDelay:0.15];}
 }
 - (void)resize {if(!_top)return;NSRect frame=self.window.frame;CGFloat height=self.fittingHeight;if(height!=NSHeight(frame) || NSMaxY(frame)!=_top){[self.window setFrame:NSMakeRect(NSMinX(frame),_top-height,Width,height) display:YES];[self.window invalidateShadow];}[self place];}
-// Right to left: the logo and name, Supporter or Become a Supporter, and Update to; the key hints take the rest and drop Close when they do not fit.
+// Right to left: the logo and name, Supporter or Become a Supporter, Feedback, and Update to; the key hints take the rest. When they do not fit, first Close goes, then Feedback, which stays in the menu.
 - (void)layoutFooter {
- CGFloat width=ceil(_brand.fittingSize.width),left=Width-16-width;Seat(_brand,left,width);left-=6+14;_logo.frame=NSMakeRect(left,12,14,14);_menuButton.frame=NSMakeRect(left-4,6,Width-16-left+8,28);
- for(NSButton *link in @[_support,_updateLink])if(!link.hidden){width=ceil(link.fittingSize.width);left-=18+width;Seat(link,left,width);}
- NSString *action=_history?NSLocalizedString(@"Paste",@"Menu item and footer hint verb: paste the text"):NSLocalizedString(@"Open",@"Menu item and footer hint verb: open the selected result; keep it short"),*actions=NSLocalizedString(@"Actions",@"Footer hint next to ⌘K: show the action menu; keep it short");_help.attributedStringValue=Hints(@[@"↩",action,@"⌘K",actions,@"Esc",NSLocalizedString(@"Close",@"Footer hint next to Esc: close the panel; keep it short")]);
- if(_help.fittingSize.width>left-18-16)_help.attributedStringValue=Hints(@[@"↩",action,@"⌘K",actions]);
+ NSString *action=_history?NSLocalizedString(@"Paste",@"Menu item and footer hint verb: paste the text"):NSLocalizedString(@"Open",@"Menu item and footer hint verb: open the selected result; keep it short"),*actions=NSLocalizedString(@"Actions",@"Footer hint next to ⌘K: show the action menu; keep it short");
+ NSAttributedString *brief=Hints(@[@"↩",action,@"⌘K",actions]);_help.attributedStringValue=brief;CGFloat width=ceil(_brand.fittingSize.width),least=_help.fittingSize.width,left=Width-16-width;
+ Seat(_brand,left,width);left-=6+14;_logo.frame=NSMakeRect(left,12,14,14);_menuButton.frame=NSMakeRect(left-4,6,Width-16-left+8,28);
+ CGFloat links=0;for(NSButton *link in @[_support,_feedback,_updateLink])if(link==_feedback || !link.hidden)links+=18+ceil(link.fittingSize.width);
+ _feedback.hidden=left-links-18-16<least;
+ for(NSButton *link in @[_support,_feedback,_updateLink])if(!link.hidden){width=ceil(link.fittingSize.width);left-=18+width;Seat(link,left,width);}
+ _help.attributedStringValue=Hints(@[@"↩",action,@"⌘K",actions,@"Esc",NSLocalizedString(@"Close",@"Footer hint next to Esc: close the panel; keep it short")]);
+ if(_help.fittingSize.width>left-18-16)_help.attributedStringValue=brief;
  Seat(_help,16,left-18-16);
 }
 // A licensed copy shows Supporter as a thank-you; an unlicensed one shows Become a Supporter, which opens the license key window.
@@ -212,6 +217,11 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  (void)sender;if(!_appMenu)return;[_appMenu update];NSRect frame=_menuButton.frame;
  [_appMenu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMaxX(frame)-4-_appMenu.size.width,NSMaxY(frame)+_appMenu.size.height) inView:self.window.contentView];
  [self hover:self.window.isVisible && NSPointInRect([_menuButton convertPoint:self.window.mouseLocationOutsideOfEventStream fromView:nil],_menuButton.bounds)];
+}
+// The Feedback submenu of the menu bar menu opens above its link.
+- (void)showFeedback:(id)sender {
+ (void)sender;NSMenu *menu=[_feedbackMenu copy];if(!menu)return;NSRect frame=_feedback.frame;
+ [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMinX(frame),NSMaxY(frame)+4+menu.size.height) inView:self.window.contentView];
 }
 - (void)openUpdate:(id)sender {(void)sender;[self dismiss:NO];if(self.installUpdate)self.installUpdate();}
 - (void)buy:(id)sender {(void)sender;[self dismiss:NO];[NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://superhound.app/buy"]];}

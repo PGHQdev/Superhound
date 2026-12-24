@@ -238,6 +238,9 @@
 /* Tooltip of the Become a Supporter link in the panel footer */
 "Enter your license key, or get a Supporter License." = "Enter your license key, or get a Supporter License.";
 
+/* Link in the panel footer and menu bar menu item with a submenu; keep it short */
+"Feedback" = "Feedback";
+
 /* No comment */
 "Folder settings could not be saved. Check available disk space." = "Folder settings could not be saved. Check available disk space.";
 
@@ -399,6 +402,12 @@
 
 /* Alert button */
 "Remove Anyway" = "Remove Anyway";
+
+/* Feedback menu item; it opens a form on superhound.app */
+"Report a Problem…" = "Report a Problem…";
+
+/* Feedback menu item; it opens a form on superhound.app */
+"Request a Feature…" = "Request a Feature…";
 
 /* System command name in search results: restart the Mac */
 "Restart" = "Restart";
@@ -720,6 +729,12 @@
 
 /* Menu bar menu item that opens the Welcome window; keep it short */
 "Welcome…" = "Welcome…";
+
+/* Feedback menu item; it opens a form on superhound.app */
+"Write a Review…" = "Write a Review…";
+
+/* Tooltip of the Feedback link in the panel footer */
+"Write a review, request a feature, or report a problem." = "Write a review, request a feature, or report a problem.";
 
 /* The argument is the installed version number */
 "You have version %@. Superhound downloads the update, checks its signature, and opens again." = "You have version %@. Superhound downloads the update, checks its signature, and opens again.";
