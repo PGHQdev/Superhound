@@ -13,6 +13,12 @@ static NSString *Copied(NSDictionary *result){
 // The panel keeps its top edge; its height follows the rows up to eight rows.
 // Shared columns: a 16-point margin, a 28-point icon column, text from x 52, and the same right margin; the selection spans x 8 to Width-8.
 static const CGFloat Width=600,Top=56,Band=26,Bottom=49,MaxRows=8*48,Text=Width-16-44-32;
+// The panel follows the macOS appearance: a color with one value for dark and one for light, resolved each time it is drawn.
+static NSColor *Adaptive(NSColor *dark,NSColor *light){return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *appearance){return [[appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]] isEqual:NSAppearanceNameDarkAqua]?dark:light;}];}
+static NSColor *Ink(CGFloat dark,CGFloat light){return Adaptive([NSColor colorWithWhite:1 alpha:dark],[NSColor colorWithWhite:0 alpha:light]);}
+// System yellow is too pale for text on the light panel.
+static NSColor *Gold(void){return Adaptive(NSColor.systemYellowColor,[NSColor colorWithSRGBRed:0.54 green:0.36 blue:0 alpha:1]);}
+static NSBox *Fill(NSRect frame,NSColor *color){NSBox *box=[[NSBox alloc] initWithFrame:frame];box.boxType=NSBoxCustom;box.titlePosition=NSNoTitle;box.borderWidth=0;box.fillColor=color;return box;}
 static NSImage *Mask(CGFloat radius){NSImage *mask=[NSImage imageWithSize:NSMakeSize(2*radius+1,2*radius+1) flipped:NO drawingHandler:^BOOL(NSRect rect){[NSColor.blackColor set];[[NSBezierPath bezierPathWithRoundedRect:rect xRadius:radius yRadius:radius] fill];return YES;}];mask.capInsets=NSEdgeInsetsMake(radius,radius,radius,radius);mask.resizingMode=NSImageResizingModeStretch;return mask;}
 // The parent folder's last two names, or more until they differ from each other result with the same name.
 static NSString *Context(NSDictionary *result,NSArray<NSDictionary *> *results){
@@ -39,10 +45,10 @@ static NSAttributedString *Hints(NSArray<NSString *> *parts){
 }
 // Footer items share one text baseline, whatever their control type.
 static void Seat(NSView *view,CGFloat x,CGFloat width){NSSize size=view.fittingSize;view.frame=NSMakeRect(x,0,width,size.height);[view setFrameOrigin:NSMakePoint(x,15-(size.height-view.firstBaselineOffsetFromTop))];}
-// A colour answer shows its colour in the icon box, with a faint ring so black stays visible on the dark panel.
+// A colour answer shows its colour in the icon box, with a faint ring so black stays visible on the dark panel and white on the light one.
 static NSImage *Swatch(NSString *hex){
  unsigned value=0;[[NSScanner scannerWithString:[hex substringFromIndex:1]] scanHexInt:&value];NSColor *color=[NSColor colorWithSRGBRed:((value>>16)&255)/255.0 green:((value>>8)&255)/255.0 blue:(value&255)/255.0 alpha:1];
- return [NSImage imageWithSize:NSMakeSize(20,20) flipped:NO drawingHandler:^BOOL(NSRect rect){NSBezierPath *shape=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(rect,0.5,0.5) xRadius:5 yRadius:5];[color set];[shape fill];[[NSColor colorWithWhite:1 alpha:0.25] set];[shape stroke];return YES;}];
+ return [NSImage imageWithSize:NSMakeSize(20,20) flipped:NO drawingHandler:^BOOL(NSRect rect){NSBezierPath *shape=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(rect,0.5,0.5) xRadius:5 yRadius:5];[color set];[shape fill];[Ink(0.25,0.2) set];[shape stroke];return YES;}];
 }
 static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPasteboard;[board clearContents];[board setString:text forType:NSPasteboardTypeString];[board setString:@"" forType:SHOwnCopyType];}
 @interface SHPanel : NSPanel
@@ -71,9 +77,9 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
 - (void)mouseExited:(NSEvent *)event {(void)event;_hovered=NO;self.needsDisplay=YES;}
 - (void)prepareForReuse {[super prepareForReuse];_hovered=NO;}
 - (NSBackgroundStyle)interiorBackgroundStyle {return NSBackgroundStyleNormal;}
-- (void)drawBackgroundInRect:(NSRect)rect {(void)rect;if(!_hovered || self.selected)return;[[NSColor colorWithWhite:1 alpha:0.06] set];[[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];}
+- (void)drawBackgroundInRect:(NSRect)rect {(void)rect;if(!_hovered || self.selected)return;[Ink(0.06,0.04) set];[[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];}
 - (void)drawSelectionInRect:(NSRect)rect {
- (void)rect;[[NSColor colorWithWhite:1 alpha:0.16] set];[[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];
+ (void)rect;[Ink(0.16,0.1) set];[[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];
  NSDictionary *glyph=@{NSFontAttributeName:[NSFont systemFontOfSize:13],NSForegroundColorAttributeName:NSColor.secondaryLabelColor};NSSize size=[@"↩" sizeWithAttributes:glyph];[@"↩" drawAtPoint:NSMakePoint(NSWidth(self.bounds)-8-size.width,(NSHeight(self.bounds)-size.height)/2) withAttributes:glyph];
 }
 @end
@@ -125,7 +131,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  NSURL *_preview;
  NSButton *_support,*_updateLink;
  SHBrandButton *_menuButton;
- NSView *_tint;
+ NSBox *_tint;
  CGFloat _top,_floor;
 }
 - (instancetype)initWithQueries:(SHQueryController *)queries {
@@ -133,10 +139,10 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  if(!(self=[super initWithWindow:panel]))return nil;
  _queries=queries;_results=@[];_indexing=YES;_coverage=NSLocalizedString(@"Preparing search",@"Note at the right of the search panel while the app starts; keep it short");_icons=NSCache.new;_icons.countLimit=128;_loadingIcons=NSMutableSet.set;_iconQueue=dispatch_queue_create("com.superhound.icons",DISPATCH_QUEUE_SERIAL);
  panel.title=@"Superhound";panel.level=NSFloatingWindowLevel;panel.hidesOnDeactivate=NO;panel.collectionBehavior=NSWindowCollectionBehaviorCanJoinAllSpaces|NSWindowCollectionBehaviorFullScreenAuxiliary;panel.delegate=self;panel.releasedWhenClosed=NO;
- panel.opaque=NO;panel.backgroundColor=NSColor.clearColor;panel.hasShadow=YES;panel.appearance=[NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];panel.accessibilityIdentifier=@"superhound.search.panel";
- // A dark blur with a charcoal tint keeps strong wallpaper colors out; the tint carries the one border.
+ panel.opaque=NO;panel.backgroundColor=NSColor.clearColor;panel.hasShadow=YES;panel.accessibilityIdentifier=@"superhound.search.panel";
+ // A blur with a charcoal or white tint keeps strong wallpaper colors out; the tint carries the one border.
  NSVisualEffectView *view=[[NSVisualEffectView alloc] initWithFrame:NSMakeRect(0,0,Width,Top+MaxRows+Bottom)];view.material=NSVisualEffectMaterialHUDWindow;view.blendingMode=NSVisualEffectBlendingModeBehindWindow;view.state=NSVisualEffectStateActive;view.maskImage=Mask(12);panel.contentView=view;
- _tint=[[NSView alloc] initWithFrame:view.bounds];_tint.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;_tint.wantsLayer=YES;_tint.layer.cornerRadius=12;_tint.layer.borderWidth=1;_tint.layer.borderColor=[NSColor colorWithWhite:1 alpha:0.12].CGColor;[view addSubview:_tint];[self applyTransparency];
+ _tint=Fill(view.bounds,NSColor.clearColor);_tint.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;_tint.cornerRadius=12;_tint.borderWidth=1;_tint.borderColor=Ink(0.12,0.12);[view addSubview:_tint];[self applyTransparency];
  [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(applyTransparency) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
  // The system search bezel has a fixed height that clips 22-point text, so the field draws no bezel.
  NSImageView *glass=[NSImageView imageViewWithImage:[[NSImage imageWithSystemSymbolName:@"magnifyingglass" accessibilityDescription:nil] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:18 weight:NSFontWeightRegular]]];glass.frame=NSMakeRect(16,Bottom+MaxRows+12,28,32);glass.autoresizingMask=NSViewMinYMargin;glass.contentTintColor=NSColor.secondaryLabelColor;[view addSubview:glass];
@@ -151,18 +157,18 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskLeftMouseDown handler:^NSEvent *(NSEvent *event){SHSearchPanelController *self=weak;if(self && event.window==self.window && NSPointInRect([self->_field convertPoint:event.locationInWindow fromView:nil],self->_field.bounds))[self clearCompletion];return event;}];
  ((SHResultsTable *)_table).command=^BOOL(NSEvent *event){if(event.keyCode==53){[weak escape];return YES;}if(event.keyCode==36 || event.keyCode==76){[weak openSelected:(event.modifierFlags&NSEventModifierFlagCommand)!=0];return YES;}return NO;};_table.headerView=nil;_table.style=NSTableViewStylePlain;_table.intercellSpacing=NSMakeSize(0,0);_table.backgroundColor=NSColor.clearColor;_table.selectionHighlightStyle=NSTableViewSelectionHighlightStyleRegular;_table.delegate=self;_table.dataSource=self;_table.allowsEmptySelection=YES;_table.target=self;_table.action=@selector(openClicked:);_table.menu=NSMenu.new;_table.menu.delegate=self;_table.accessibilityIdentifier=@"superhound.search.results";_table.accessibilityLabel=NSLocalizedString(@"Search results",@"VoiceOver label of the result list");
  NSTableColumn *column=[[NSTableColumn alloc] initWithIdentifier:@"result"];column.width=Width-16;[_table addTableColumn:column];scroll.documentView=_table;[view addSubview:scroll];
- NSView *rule=[[NSView alloc] initWithFrame:NSMakeRect(16,40,Width-32,1)];rule.wantsLayer=YES;rule.layer.backgroundColor=[NSColor colorWithWhite:1 alpha:0.1].CGColor;[view addSubview:rule];
+ [view addSubview:Fill(NSMakeRect(16,40,Width-32,1),Ink(0.1,0.1))];
  _help=[NSTextField labelWithString:@""];_help.lineBreakMode=NSLineBreakByClipping;[view addSubview:_help];
  _logo=[NSImageView imageViewWithImage:[NSBundle.mainBundle imageForResource:@"LogoTemplate"]?:NSImage.new];_logo.image.template=YES;_logo.imageScaling=NSImageScaleProportionallyUpOrDown;_logo.contentTintColor=NSColor.secondaryLabelColor;_logo.accessibilityElement=NO;[view addSubview:_logo];
  _brand=[NSTextField labelWithString:@"Superhound"];_brand.font=[NSFont systemFontOfSize:12 weight:NSFontWeightMedium];_brand.textColor=NSColor.secondaryLabelColor;_brand.accessibilityElement=NO;[view addSubview:_brand];
  _menuButton=[[SHBrandButton alloc] initWithFrame:NSZeroRect];_menuButton.bordered=NO;_menuButton.transparent=YES;_menuButton.title=@"";_menuButton.target=self;_menuButton.action=@selector(showMenu:);_menuButton.toolTip=NSLocalizedString(@"Settings and more",@"Tooltip of the logo in the panel footer, which opens the app menu");_menuButton.accessibilityLabel=NSLocalizedString(@"Superhound menu",@"VoiceOver label of the logo in the panel footer, which opens the app menu");_menuButton.hovered=^(BOOL hovered){[weak hover:hovered];};[view addSubview:_menuButton];
- _support=[NSButton buttonWithTitle:@"" target:self action:nil];_support.bordered=NO;_support.image=[[NSImage imageWithSystemSymbolName:@"heart.fill" accessibilityDescription:nil] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:10 weight:NSFontWeightRegular]];_support.imagePosition=NSImageLeading;_support.imageHugsTitle=YES;_support.contentTintColor=NSColor.systemYellowColor;[view addSubview:_support];
+ _support=[NSButton buttonWithTitle:@"" target:self action:nil];_support.bordered=NO;_support.image=[[NSImage imageWithSystemSymbolName:@"heart.fill" accessibilityDescription:nil] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:10 weight:NSFontWeightRegular]];_support.imagePosition=NSImageLeading;_support.imageHugsTitle=YES;_support.contentTintColor=Gold();[view addSubview:_support];
  _updateLink=[NSButton buttonWithTitle:@"" target:self action:@selector(openUpdate:)];_updateLink.bordered=NO;_updateLink.hidden=YES;[view addSubview:_updateLink];
  self.licensed=NO;
  return self;
 }
-// Reduce Transparency gets an opaque charcoal panel.
-- (void)applyTransparency {_tint.layer.backgroundColor=(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency?[NSColor colorWithWhite:0.13 alpha:1]:[NSColor colorWithWhite:0 alpha:0.35]).CGColor;}
+// Reduce Transparency gets an opaque panel.
+- (void)applyTransparency {BOOL opaque=NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency;_tint.fillColor=Adaptive([NSColor colorWithWhite:opaque?0.13:0 alpha:opaque?1:0.35],[NSColor colorWithWhite:opaque?0.96:1 alpha:opaque?1:0.55]);}
 // Apps, settings panes, and commands take one line; files and the rest take two.
 - (CGFloat)tableView:(NSTableView *)tableView heightOfRow:(NSInteger)row {(void)tableView;return row<(NSInteger)_results.count && SHLaunchable(_results[(NSUInteger)row])?40:48;}
 - (NSTableRowView *)tableView:(NSTableView *)tableView rowViewForRow:(NSInteger)row {(void)row;SHRowView *view=[tableView makeViewWithIdentifier:@"row" owner:self];if(!view){view=SHRowView.new;view.identifier=@"row";}return view;}
@@ -190,7 +196,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
 // A licensed copy shows Supporter as a thank-you; an unlicensed one shows Become a Supporter, which opens the license key window.
 - (void)setLicensed:(BOOL)licensed {
  _licensed=licensed;if(licensed)for(NSString *key in @[@"reminderSince",@"reminderUses"])[NSUserDefaults.standardUserDefaults removeObjectForKey:key];NSString *title=licensed?NSLocalizedString(@"Supporter",@"Label in the panel footer of a licensed copy, after a heart; keep it short"):NSLocalizedString(@"Become a Supporter",@"Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short");
- _support.attributedTitle=[[NSAttributedString alloc] initWithString:title attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.systemYellowColor}];_support.accessibilityLabel=title;_support.action=licensed?nil:@selector(enterLicense:);
+ _support.attributedTitle=[[NSAttributedString alloc] initWithString:title attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:Gold()}];_support.accessibilityLabel=title;_support.action=licensed?nil:@selector(enterLicense:);
  _support.toolTip=licensed?NSLocalizedString(@"Thank you for supporting Superhound.",@"Tooltip of the Supporter label in the panel footer"):NSLocalizedString(@"Enter your license key, or get a Supporter License.",@"Tooltip of the Become a Supporter link in the panel footer");
  [self hover:NO];[self layoutFooter];
 }
@@ -199,7 +205,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  if(update){_updateLink.attributedTitle=[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:NSLocalizedString(@"Update to %@",@"Link in the panel footer; the argument is a version number such as 0.5.0; keep it short"),update] attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.controlAccentColor}];_updateLink.toolTip=[NSString stringWithFormat:NSLocalizedString(@"Superhound %@ is available. Click to install it.",@"Tooltip of the Update to link; the argument is a version number"),update];_updateLink.accessibilityLabel=_updateLink.toolTip;}
  [self layoutFooter];
 }
-// A licensed copy shows the logo and name in full white; an unlicensed one shows them gray until the pointer is over them.
+// A licensed copy shows the logo and name in the full text color; an unlicensed one shows them gray until the pointer is over them.
 - (void)hover:(BOOL)hovered {NSColor *color=hovered || _licensed?NSColor.labelColor:NSColor.secondaryLabelColor;_logo.contentTintColor=color;_brand.textColor=color;}
 // The menu opens above the logo with its right edge at the right margin; the pointer may leave during the menu, so the tint follows its place when the menu closes.
 - (void)showMenu:(id)sender {
