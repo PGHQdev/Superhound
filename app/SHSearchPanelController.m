@@ -98,15 +98,20 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  return self;
 }
 @end
+// A footer link shows a hand pointer while it has an action; the Supporter label of a licensed copy has none.
+@interface SHLinkButton : NSButton
+@end
+@implementation SHLinkButton
+- (void)resetCursorRects {if(self.action)[self addCursorRect:self.bounds cursor:NSCursor.pointingHandCursor];}
+@end
 // The logo and name open the menu bar menu on mouse down, as a pop-up button does; a hand pointer and a brighter tint show that they take a click.
-@interface SHBrandButton : NSButton
+@interface SHBrandButton : SHLinkButton
 @property(copy) void (^hovered)(BOOL);
 @end
 @implementation SHBrandButton {NSTrackingArea *_area;}
 - (void)updateTrackingAreas {[super updateTrackingAreas];if(_area)[self removeTrackingArea:_area];_area=[[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseEnteredAndExited|NSTrackingActiveAlways|NSTrackingInVisibleRect owner:self userInfo:nil];[self addTrackingArea:_area];}
 - (void)mouseEntered:(NSEvent *)event {(void)event;if(self.hovered)self.hovered(YES);}
 - (void)mouseExited:(NSEvent *)event {(void)event;if(self.hovered)self.hovered(NO);}
-- (void)resetCursorRects {[self addCursorRect:self.bounds cursor:NSCursor.pointingHandCursor];}
 - (void)mouseDown:(NSEvent *)event {(void)event;[self sendAction:self.action to:self.target];}
 @end
 @interface SHSearchPanelController () <NSTextFieldDelegate,NSTableViewDataSource,NSTableViewDelegate,NSWindowDelegate,NSMenuDelegate,QLPreviewPanelDataSource>
@@ -162,9 +167,9 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  _logo=[NSImageView imageViewWithImage:[NSBundle.mainBundle imageForResource:@"LogoTemplate"]?:NSImage.new];_logo.image.template=YES;_logo.imageScaling=NSImageScaleProportionallyUpOrDown;_logo.contentTintColor=NSColor.secondaryLabelColor;_logo.accessibilityElement=NO;[view addSubview:_logo];
  _brand=[NSTextField labelWithString:@"Superhound"];_brand.font=[NSFont systemFontOfSize:12 weight:NSFontWeightMedium];_brand.textColor=NSColor.secondaryLabelColor;_brand.accessibilityElement=NO;[view addSubview:_brand];
  _menuButton=[[SHBrandButton alloc] initWithFrame:NSZeroRect];_menuButton.bordered=NO;_menuButton.transparent=YES;_menuButton.title=@"";_menuButton.target=self;_menuButton.action=@selector(showMenu:);_menuButton.toolTip=NSLocalizedString(@"Settings and more",@"Tooltip of the logo in the panel footer, which opens the app menu");_menuButton.accessibilityLabel=NSLocalizedString(@"Superhound menu",@"VoiceOver label of the logo in the panel footer, which opens the app menu");_menuButton.hovered=^(BOOL hovered){[weak hover:hovered];};[view addSubview:_menuButton];
- _support=[NSButton buttonWithTitle:@"" target:self action:nil];_support.bordered=NO;_support.image=[[NSImage imageWithSystemSymbolName:@"heart.fill" accessibilityDescription:nil] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:10 weight:NSFontWeightRegular]];_support.imagePosition=NSImageLeading;_support.imageHugsTitle=YES;_support.contentTintColor=Gold();[view addSubview:_support];
- _feedback=[NSButton buttonWithTitle:@"" target:self action:@selector(showFeedback:)];_feedback.bordered=NO;_feedback.attributedTitle=[[NSAttributedString alloc] initWithString:NSLocalizedString(@"Feedback",@"Link in the panel footer and menu bar menu item with a submenu; keep it short") attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.secondaryLabelColor}];_feedback.toolTip=NSLocalizedString(@"Write a review, request a feature, or report a problem.",@"Tooltip of the Feedback link in the panel footer");[view addSubview:_feedback];
- _updateLink=[NSButton buttonWithTitle:@"" target:self action:@selector(openUpdate:)];_updateLink.bordered=NO;_updateLink.hidden=YES;[view addSubview:_updateLink];
+ _support=[SHLinkButton buttonWithTitle:@"" target:self action:nil];_support.bordered=NO;_support.image=[[NSImage imageWithSystemSymbolName:@"heart.fill" accessibilityDescription:nil] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:10 weight:NSFontWeightRegular]];_support.imagePosition=NSImageLeading;_support.imageHugsTitle=YES;_support.contentTintColor=Gold();[view addSubview:_support];
+ _feedback=[SHLinkButton buttonWithTitle:@"" target:self action:@selector(showFeedback:)];_feedback.bordered=NO;_feedback.attributedTitle=[[NSAttributedString alloc] initWithString:NSLocalizedString(@"Feedback",@"Link in the panel footer and menu bar menu item with a submenu; keep it short") attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:NSColor.secondaryLabelColor}];_feedback.toolTip=NSLocalizedString(@"Write a review, request a feature, or report a problem.",@"Tooltip of the Feedback link in the panel footer");[view addSubview:_feedback];
+ _updateLink=[SHLinkButton buttonWithTitle:@"" target:self action:@selector(openUpdate:)];_updateLink.bordered=NO;_updateLink.hidden=YES;[view addSubview:_updateLink];
  self.licensed=NO;
  return self;
 }
@@ -201,7 +206,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
 // A licensed copy shows Supporter as a thank-you; an unlicensed one shows Become a Supporter, which opens the license key window.
 - (void)setLicensed:(BOOL)licensed {
  _licensed=licensed;if(licensed)for(NSString *key in @[@"reminderSince",@"reminderUses"])[NSUserDefaults.standardUserDefaults removeObjectForKey:key];NSString *title=licensed?NSLocalizedString(@"Supporter",@"Label in the panel footer of a licensed copy, after a heart; keep it short"):NSLocalizedString(@"Become a Supporter",@"Link in the panel footer of an unlicensed copy, after a heart, and the title of the weekly reminder; it opens the license key window; keep it short");
- _support.attributedTitle=[[NSAttributedString alloc] initWithString:title attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:Gold()}];_support.accessibilityLabel=title;_support.action=licensed?nil:@selector(enterLicense:);
+ _support.attributedTitle=[[NSAttributedString alloc] initWithString:title attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:12],NSForegroundColorAttributeName:Gold()}];_support.accessibilityLabel=title;_support.action=licensed?nil:@selector(enterLicense:);[self.window invalidateCursorRectsForView:_support];
  _support.toolTip=licensed?NSLocalizedString(@"Thank you for supporting Superhound.",@"Tooltip of the Supporter label in the panel footer"):NSLocalizedString(@"Enter your license key, or get a Supporter License.",@"Tooltip of the Become a Supporter link in the panel footer");
  [self hover:NO];[self layoutFooter];
 }
