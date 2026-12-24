@@ -7,5 +7,5 @@ BOOL SHSpotlightEnabled(NSDictionary *hotKeys);
 NSDictionary *SHSpotlightHotKeys(NSDictionary *hotKeys,BOOL enabled);
 // Spotlight and Superhound both hold ⌘Space: the entry is on with ⌘Space (or without readable keys), and Superhound's shortcut is ⌘Space. macOS reports no error for this.
 BOOL SHSpotlightConflict(NSDictionary *hotKeys,NSInteger code,NSInteger modifiers);
-// Spotlight's ⌘Space is off for Superhound when it is off and Superhound's search shortcut is ⌘Space; only then does an uninstall turn it on again.
+// Spotlight's ⌘Space is off for Superhound when it is off and Superhound's search shortcut is ⌘Space; only then does a quit or an uninstall turn it on again.
 BOOL SHSpotlightTakenOver(NSDictionary *hotKeys,NSInteger code,NSInteger modifiers);

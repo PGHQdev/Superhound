@@ -229,7 +229,7 @@ Superhound is an early version. It checks for updates once a day, and you instal
 
 <br>
 
-Open **Settings…** from the menu bar and turn on **Use ⌘Space in place of Spotlight**. Superhound turns off Spotlight's ⌘Space shortcut and takes ⌘Space.
+Open **Settings…** from the menu bar and turn on **Use ⌘Space in place of Spotlight**. Superhound turns off Spotlight's ⌘Space shortcut and takes ⌘Space. When you quit Superhound, ⌘Space opens Spotlight until you open Superhound again.
 
 To give ⌘Space back to Spotlight, turn the switch off. Superhound then moves to ⌥Space, or keeps its keys when ⌥Space is in use.
 
@@ -330,7 +330,7 @@ If the app does not open, paste this in Terminal. It does the same:
 curl -fsSL https://superhound.app/uninstall | sh
 ```
 
-If you dragged Superhound to the Trash, Spotlight's ⌘Space stays off. Run the command above, or turn on **Show Spotlight search** in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**.
+If you dragged Superhound to the Trash and ⌘Space does not open Spotlight, run the command above, or turn on **Show Spotlight search** in **System Settings → Keyboard → Keyboard Shortcuts → Spotlight**.
 
 </details>
 

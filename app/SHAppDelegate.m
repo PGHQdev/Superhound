@@ -13,7 +13,7 @@
 #import <Carbon/Carbon.h>
 #import <ServiceManagement/ServiceManagement.h>
 @implementation SHAppDelegate {
- NSStatusItem *_statusItem;SHLibrary *_library;SHHotKey *_hotKey,*_historyKey;SHSettingsController *_settings;SHWelcomeController *_welcome;SHSearchPanelController *_panel;SHClipboard *_clipboard;NSInteger _pasteboardCount;NSTimer *_pasteboardTimer;SHLicense *_license;SHActivation *_activation;SHUpdater *_updater;
+ NSStatusItem *_statusItem;SHLibrary *_library;SHHotKey *_hotKey,*_historyKey;SHSettingsController *_settings;SHWelcomeController *_welcome;SHSearchPanelController *_panel;SHClipboard *_clipboard;NSInteger _pasteboardCount;NSTimer *_pasteboardTimer;SHLicense *_license;SHActivation *_activation;SHUpdater *_updater;BOOL _uninstalled;
 }
 // The public half of the key that superhound.app signs activations with.
 static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+HPNMfzveASmPB5nxJDLeVq75oJGlcI+vaNjTXAJLArVLjLUFi4=";
@@ -33,6 +33,8 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
  NSURL *state=[base URLByAppendingPathComponent:@"Superhound" isDirectory:YES];
  _library=[[SHLibrary alloc] initWithStateURL:state];
  _hotKey=[[SHHotKey alloc] initWithName:@"shortcut" identifier:1 code:kVK_Space modifiers:cmdKey label:@"⌘Space" menu:NSLocalizedString(@"Search",@"Menu bar menu item that opens the search panel; keep it short")];[_hotKey registerSaved];
+ // The last quit gave ⌘Space back to Spotlight, so this launch takes it again.
+ if([NSUserDefaults.standardUserDefaults boolForKey:@"spotlightReturned"]){[NSUserDefaults.standardUserDefaults removeObjectForKey:@"spotlightReturned"];if(_hotKey.spotlightConflict)[SHHotKey setSpotlightEnabled:NO];}
  _historyKey=[[SHHotKey alloc] initWithName:@"historyShortcut" identifier:2 code:kVK_ANSI_V modifiers:cmdKey|optionKey label:@"⌥⌘V" menu:NSLocalizedString(@"Clipboard History",@"Menu bar menu item that opens the clipboard history; keep it short")];[_historyKey registerSaved];
  _panel=[[SHSearchPanelController alloc] initWithQueries:SHQueryController.new];_panel.emoji=[[SHEmoji alloc] initWithURL:[NSBundle.mainBundle URLForResource:@"emoji" withExtension:@"tsv"]];_panel.usage=[[SHUsage alloc] initWithURL:[state URLByAppendingPathComponent:@"usage.plist"]];_settings=[[SHSettingsController alloc] initWithLibrary:_library hotKey:_hotKey historyKey:_historyKey];_welcome=[[SHWelcomeController alloc] initWithLibrary:_library hotKey:_hotKey historyKey:_historyKey];
  _panel.licensed=_license.licensed;
@@ -124,8 +126,13 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
   [d removePersistentDomainForName:NSBundle.mainBundle.bundleIdentifier];
   NSURL *app=NSBundle.mainBundle.bundleURL,*folder=app.URLByDeletingLastPathComponent;
   for(NSURL *item in [files contentsOfDirectoryAtURL:folder includingPropertiesForKeys:nil options:0 error:nil])if([item.lastPathComponent hasPrefix:@".superhound-backup."])[files trashItemAtURL:item resultingItemURL:nil error:nil];
-  [files trashItemAtURL:app resultingItemURL:nil error:nil];[NSApp terminate:nil];
+  [files trashItemAtURL:app resultingItemURL:nil error:nil];self->_uninstalled=YES;[NSApp terminate:nil];
  }];
+}
+// While Superhound is closed, or does not open at login, ⌘Space opens Spotlight. An uninstall already did this under the saved keys, which it then removed.
+- (void)applicationWillTerminate:(NSNotification *)notification {
+ (void)notification;if(_uninstalled)return;NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
+ if(SHSpotlightTakenOver(SHHotKey.spotlightHotKeys,[d integerForKey:@"shortcutCode"],[d integerForKey:@"shortcutModifiers"]) && [SHHotKey setSpotlightEnabled:YES])[d setBool:YES forKey:@"spotlightReturned"];
 }
 - (void)wake:(NSNotification *)notification {(void)notification;[_library refresh];}
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)flag {(void)sender;(void)flag;[_panel toggle];return NO;}
