@@ -1,6 +1,6 @@
-# 0.6.6
+# 0.6.7
 
 ## New
 
-- ☀️ The search panel follows the light or dark appearance of your Mac.
-- 💬 Send a review, a feature request, or a problem report from Feedback in the search panel or the menu bar menu.
+- 🇮🇹 Superhound is available in Italian. Choose Italiano in Settings → Language. Thanks to Stefano for the translation.
+- 🔎 In Italian, you can find System Settings panes by their Italian names, such as Tastiera.
