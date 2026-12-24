@@ -33,6 +33,9 @@ int main(void){@autoreleasepool{
  assert(![SHRelease releaseWithJSON:nil] && ![SHRelease releaseWithJSON:[NSData dataWithBytes:"[1]" length:3]] && ![SHRelease releaseWithJSON:[NSData dataWithBytes:"x" length:1]]);
  // Once a day; a clock set back also allows a check.
  NSDate *now=NSDate.date;assert(SHUpdateDue(nil,now) && !SHUpdateDue([now dateByAddingTimeInterval:-3600],now) && SHUpdateDue([now dateByAddingTimeInterval:-86400],now) && SHUpdateDue([now dateByAddingTimeInterval:3600],now));
+ // The message after an update: a newer build, or a set-up copy from a version that saved no build.
+ assert(SHUpdateFinished(69,70,YES) && SHUpdateFinished(0,70,YES) && !SHUpdateFinished(0,70,NO) && !SHUpdateFinished(70,70,YES) && !SHUpdateFinished(71,70,YES));
+ assert([SHReleaseNotes(@"# 0.6.4\n\n## New\n\n- One\n",@"0.6.4") isEqual:@"## New\n\n- One"] && !SHReleaseNotes(@"# 0.6.4\n\n- One\n",@"0.6.40") && !SHReleaseNotes(@"# 0.6.40\n\n- One\n",@"0.6.4") && !SHReleaseNotes(@"# 0.6.4\n\n",@"0.6.4") && !SHReleaseNotes(nil,@"0.6.4") && !SHReleaseNotes(@"# \n- One",@""));
  // Installing.
  NSURL *tmp=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString]],*apps=[tmp URLByAppendingPathComponent:@"Applications"],*installed=[apps URLByAppendingPathComponent:@"Superhound.app"];
  assert([NSFileManager.defaultManager createDirectoryAtURL:apps withIntermediateDirectories:YES attributes:nil error:nil]);
@@ -56,5 +59,5 @@ int main(void){@autoreleasepool{
  // A folder Superhound cannot write to.
  assert(chmod(apps.fileSystemRepresentation,0555)==0);assert([SHUpdateInstall(next,Release(next,3),installed,ours) containsString:@"cannot write"]);assert(chmod(apps.fileSystemRepresentation,0755)==0);
  CFRelease(ours);CFRelease(other);[NSFileManager.defaultManager removeItemAtURL:tmp error:nil];
- puts("PASS update: release file, daily check, checksum, version, signature, and the swap with a kept previous app");
+ puts("PASS update: release file, daily check, finished update, release notes, checksum, version, signature, and the swap with a kept previous app");
 }}

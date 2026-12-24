@@ -718,6 +718,9 @@
 /* The argument is the installed version number */
 "You have version %@. Superhound downloads the update, checks its signature, and opens again." = "你当前的版本为%@。Superhound会下载更新、检查其签名，然后重新打开。";
 
+/* Text of the message after an update; the argument is a version number such as 0.5.0 */
+"You now have version %@." = "当前版本为%@。";
+
 /* Heading at the top of Settings */
 "Your apps. Your folders. A shortcut away." = "你的App。你的文件夹。一个快捷键即达。";
 

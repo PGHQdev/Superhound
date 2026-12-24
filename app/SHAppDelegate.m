@@ -64,14 +64,18 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
  NSMenuItem *edit=NSMenuItem.new;edit.title=NSLocalizedString(@"Edit",@"Standard Edit menu title");NSMenu *editMenu=[[NSMenu alloc] initWithTitle:edit.title];[editMenu addItemWithTitle:NSLocalizedString(@"Undo",@"Standard Edit menu item") action:@selector(undo:) keyEquivalent:@"z"];[editMenu addItemWithTitle:NSLocalizedString(@"Redo",@"Standard Edit menu item") action:@selector(redo:) keyEquivalent:@"Z"];[editMenu addItem:NSMenuItem.separatorItem];[editMenu addItemWithTitle:NSLocalizedString(@"Cut",@"Standard Edit menu item") action:@selector(cut:) keyEquivalent:@"x"];[editMenu addItemWithTitle:NSLocalizedString(@"Copy",@"Menu item verb: copy to the clipboard") action:@selector(copy:) keyEquivalent:@"c"];[editMenu addItemWithTitle:NSLocalizedString(@"Paste",@"Menu item and footer hint verb: paste the text") action:@selector(paste:) keyEquivalent:@"v"];[editMenu addItemWithTitle:NSLocalizedString(@"Select All",@"Standard Edit menu item") action:@selector(selectAll:) keyEquivalent:@"a"];edit.submenu=editMenu;[main addItem:edit];NSApp.mainMenu=main;
  [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(wake:) name:NSWorkspaceDidWakeNotification object:nil];
  [_library start];[_updater start];
+ // Both alerts run from the run loop, one after the other: launch ends first, and catalog updates continue under them.
+ if([_updater finished])[self performSelector:@selector(showUpdated) withObject:nil afterDelay:0];
  // The key keeps its old name, so users of a version that opened Settings once do not see the Welcome window after an update.
  if(![NSUserDefaults.standardUserDefaults boolForKey:@"setupShown"]){[_welcome show];[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"setupShown"];}
- // The first launch has the Spotlight switch in the Welcome window. The alert runs from the run loop, so launch ends first and catalog updates continue under it.
+ // The first launch has the Spotlight switch in the Welcome window.
  else if(_hotKey.spotlightConflict && ![NSUserDefaults.standardUserDefaults boolForKey:@"spotlightOffered"])[self performSelector:@selector(offerSpotlight) withObject:nil afterDelay:0];
  // Registered once; later launches respect the choice made in the menu or System Settings.
  if(![NSUserDefaults.standardUserDefaults boolForKey:@"loginItemOffered"]){[SMAppService.mainAppService registerAndReturnError:nil];[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"loginItemOffered"];}
  SHMeasure(@"launch_delegate_to_ready",launched);
 }
+// The search shortcut stops while the message is open, so ⌘Space does not open the panel under it.
+- (void)showUpdated {[_hotKey pause];[_updater showFinished];[_hotKey registerSaved];}
 // Asked once. The search shortcut stops while the alert is open, so ⌘Space does not open the panel under it.
 - (void)offerSpotlight {
  [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"spotlightOffered"];[NSApp activateIgnoringOtherApps:YES];NSAlert *alert=NSAlert.new;alert.messageText=NSLocalizedString(@"Spotlight also uses ⌘Space",@"Title of the alert at launch when Spotlight and Superhound have the same shortcut");

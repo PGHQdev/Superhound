@@ -11,6 +11,7 @@ trap 'rm -rf -- "$stage"' EXIT
 bundle="$stage/Superhound.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 cp app/emoji.tsv "$bundle/Contents/Resources/emoji.tsv"
+cp app/release-notes.md "$bundle/Contents/Resources/release-notes.md"
 cp app/AppIcon.icns "$bundle/Contents/Resources/AppIcon.icns"
 cp app/LogoTemplate.png "$bundle/Contents/Resources/LogoTemplate.png"
 for folder in app/*.lproj; do if [[ -d "$folder" ]]; then cp -R "$folder" "$bundle/Contents/Resources/"; fi; done

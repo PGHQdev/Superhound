@@ -718,6 +718,9 @@
 /* The argument is the installed version number */
 "You have version %@. Superhound downloads the update, checks its signature, and opens again." = "Du hast Version %@. Superhound lädt das Update, prüft seine Signatur und öffnet sich erneut.";
 
+/* Text of the message after an update; the argument is a version number such as 0.5.0 */
+"You now have version %@." = "Du hast jetzt Version %@.";
+
 /* Heading at the top of Settings */
 "Your apps. Your folders. A shortcut away." = "Deine Apps. Deine Ordner. Nur einen Kurzbefehl entfernt.";
 

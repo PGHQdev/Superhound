@@ -18,6 +18,11 @@ static BOOL Safe(id text){
 }
 @end
 BOOL SHUpdateDue(NSDate *last,NSDate *now){return !last || [now timeIntervalSinceDate:last]>=86400 || [now timeIntervalSinceDate:last]<0;}
+BOOL SHUpdateFinished(NSInteger last,NSInteger current,BOOL existing){return last>0?current>last:existing;}
+NSString *SHReleaseNotes(NSString *text,NSString *version){
+ NSString *first=[NSString stringWithFormat:@"# %@\n",version];if(!version.length || ![text hasPrefix:first])return nil;
+ NSString *notes=[[text substringFromIndex:first.length] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];return notes.length?notes:nil;
+}
 static NSString *SHA256Hex(NSURL *file){
  NSData *data=[NSData dataWithContentsOfURL:file options:NSDataReadingMappedIfSafe error:nil];if(!data)return nil;
  uint8_t digest[CC_SHA256_DIGEST_LENGTH];CC_SHA256(data.bytes,(CC_LONG)data.length,digest);

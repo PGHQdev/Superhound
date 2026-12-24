@@ -14,7 +14,7 @@ A native macOS launcher: one panel on a global shortcut that finds apps, files, 
 | `scripts/build.sh [build number] [version]` | Compiles and signs `.build/Superhound.app` with the "Superhound" certificate from the keychain, or ad-hoc without it. Also writes the bundle's `Info.plist` and copies each `app/<locale>.lproj` folder. |
 | `scripts/test.sh` | Builds and runs the eleven Objective-C test suites with sanitizers. Run it before each commit. |
 | `scripts/install.sh .build/Superhound.app` | Replaces the installed app in `/Applications` (`~/Applications` when `/Applications` is not writable). It refuses while Superhound is in operation, keeps the previous bundle, removes the quarantine flag, and moves an older copy out of `~/Applications`. |
-| `scripts/release.sh <version> <build number>` | From a clean commit: runs the tests, builds with the certificate, makes `.build/release/<version>/Superhound.zip`, and prints its SHA-256, the publish commands, and the superhound-web release vars. It does not publish. |
+| `scripts/release.sh <version> <build number>` | From a clean commit: runs the tests, builds with the certificate, makes `.build/release/<version>/Superhound.zip` and `notes.md` (the GitHub release text), and prints its SHA-256, the publish commands, and the superhound-web release vars. It does not publish. It stops when the first line of `app/release-notes.md` is not `# <version>`. |
 | `scripts/benchmark.sh` | Measures query time, memory, and catalog speed at 10,000 and 100,000 records. |
 | `python3 -I scripts/strings.py [--check]` | Writes `app/en.lproj` from the `NSLocalizedString` calls in `app/` and `core/` and from the permission text in `scripts/build.sh`. `--check` fails when `app/en.lproj` is out of date, or when a locale has a missing or extra key, other format specifiers, or a file that does not parse. `scripts/test.sh` runs the check first. |
 | `scripts/update-emoji.py` | Rebuilds `app/emoji.tsv` from Unicode data. The only script that uses the internet. |
@@ -36,7 +36,7 @@ To see a change in the live app: build with a build number one above the install
 | `SHEmoji.m` | Emoji search by name and keyword over `app/emoji.tsv`, and the full list for the word emoji. |
 | `SHClipboard.m` | The clipboard history: the last 500 text copies, the skip rules for concealed and password copies, search, and `clipboard.plist`. |
 | `SHLicense.m` | The license of this Mac: the device ID, the check of the token that superhound.app signed, and `license.plist`. |
-| `SHUpdate.m` | Updates: the release file from `/api/latest`, the once-a-day rule, and the install of a downloaded zip (SHA-256, build number, signature check against a requirement, swap with a kept previous app). |
+| `SHUpdate.m` | Updates: the release file from `/api/latest`, the once-a-day rule, the rule for the first launch after an update, the release notes of a version, and the install of a downloaded zip (SHA-256, build number, signature check against a requirement, swap with a kept previous app). |
 | `SHSpotlight.m` | The rules for Spotlight's ⌘Space entry (64) in AppleSymbolicHotKeys: on or off, a change of only its enabled flag, when Spotlight and Superhound both have ⌘Space, and when a quit or an uninstall gives ⌘Space back. |
 | `SHCommands.m` | The system commands (Lock Screen, Sleep, Restart, Toggle Mute, Empty Trash, and others) as search entries. The name shows in the user's language; the alias keeps the English name. `SHLibrary` adds them to each snapshot. |
 | `SHLibrary.m` | Owns the search locations: the fixed app folders, the user's folders, scans, overlap between folders, and snapshot publication. |
@@ -56,9 +56,10 @@ To see a change in the live app: build with a build number one above the install
 | `SHWelcomeController.m` | The Welcome window in three steps: the two shortcut recorders (`SHShortcutButton`, shared with Settings), with the Spotlight switch when the search shortcut is ⌘Space and Spotlight still has it; the user's folders with their live state, Add Folder…, and the Documents and Accessibility permission notes; a first search, with the item count during and after indexing, an Open Search Panel button that closes the window and opens the panel, and a check after the first opened result in this launch. |
 | `SHFolderAccess.m` | Security-scoped bookmarks for the user's folders. |
 | `SHActivation.m` | Activation and deactivation requests to superhound.app, the license key window, and `superhound://activate?key=` links. The defaults key `licenseServer` points it at a local test server. |
-| `SHUpdater.m` | The daily update check, Check for Updates…, the download, and the relaunch (`SHRelaunch`, also used after a language change). An update must meet the running app's designated requirement, so only a build signed with the "Superhound" certificate can update. Defaults keys: `updateCheckAutomatically`, `updateCheckedAt`; `licenseServer` also points it at a local test server. |
+| `SHUpdater.m` | The daily update check, Check for Updates…, the download, the message on the first launch after an update with the changes from `release-notes.md` (also after the install command; defaults key `launchedBuild`), and the relaunch (`SHRelaunch`, also used after a language change). An update must meet the running app's designated requirement, so only a build signed with the "Superhound" certificate can update. Defaults keys: `updateCheckAutomatically`, `updateCheckedAt`; `licenseServer` also points it at a local test server. |
 | `SHResultActions.m` | Opens a result, opens a web address in the default browser, opens a result with another app, shows it in Finder, moves it to the Trash, runs the system commands, and pastes with a ⌘V key press. |
 | `emoji.tsv` | Generated emoji data: emoji, name, keywords. Do not edit by hand. |
+| `release-notes.md` | The changes of the next release, in English: `# <version>`, then `##` headings and `-` items. The app shows them after an update when the version is its own, and `scripts/release.sh` uses them for GitHub. |
 | `en.lproj/`, `<locale>.lproj/` | `Localizable.strings` (the English text is the key) and `InfoPlist.strings` (the permission text). `scripts/strings.py` writes `en.lproj`; do not edit it by hand. The other locales are translations: ja, de, fr, es, zh-Hans, pt-BR. |
 | `AppIcon.icns` | The app icon, made from `docs/media/superhound.png` |
 | `LogoTemplate.png` | The 36 px template logo for the panel footer, made from `docs/media/logo.png` |
@@ -74,7 +75,7 @@ To see a change in the live app: build with a build number one above the install
 | `tests/clipboard.m` | Clipboard history rules, search, limits, and its file |
 | `tests/license.m` | Device ID, token checks with a WebCrypto test token, and the license file |
 | `tests/spotlight.m` | The Spotlight shortcut entry rules |
-| `tests/update.m` | The release file, the daily rule, and installs of signed test bundles, with each failure case |
+| `tests/update.m` | The release file, the daily rule, the finished-update rule, release notes, and installs of signed test bundles, with each failure case |
 | `tests/catalog.m` | Scanner rules and the SQLite cache |
 | `tests/library.m` | Search locations with live file changes |
 | `tests/snapshot-equivalence.m` | 40 result sets compared with `snapshot-equivalence.expected`. A ranking change needs a reviewed update of that file. |
