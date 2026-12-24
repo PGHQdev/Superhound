@@ -359,7 +359,7 @@
 "Press shortcut…" = "Premi scorciatoia…";
 
 /* Action menu item; the name of the macOS preview feature */
-"Quick Look" = "Quick Look";
+"Quick Look" = "Visualizzazione rapida";
 
 /* Menu bar menu item; keep it short */
 "Quit Superhound" = "Esci da Superhound";
