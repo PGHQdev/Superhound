@@ -22,7 +22,7 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>com.superhound.app</string>
 <key>CFBundleName</key><string>Superhound</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
-<key>CFBundleLocalizations</key><array><string>en</string><string>ja</string><string>de</string><string>fr</string><string>es</string><string>zh-Hans</string><string>pt-BR</string></array>
+<key>CFBundleLocalizations</key><array><string>en</string><string>ja</string><string>de</string><string>fr</string><string>es</string><string>it</string><string>zh-Hans</string><string>pt-BR</string></array>
 <key>CFBundleExecutable</key><string>Superhound</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
