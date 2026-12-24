@@ -182,7 +182,7 @@ Nothing. Every feature works with no time limit. It shows a reminder every tenth
 
 <br>
 
-Yes. Superhound changes Spotlight only if you turn on **Use ⌘Space in place of Spotlight**. Turning it off, or **Uninstall Superhound…**, gives ⌘Space back.
+Yes. Superhound changes Spotlight only if you choose **Use ⌘Space in place of Spotlight**, in Settings or when Superhound asks. Turning it off, or **Uninstall Superhound…**, gives ⌘Space back.
 
 </details>
 

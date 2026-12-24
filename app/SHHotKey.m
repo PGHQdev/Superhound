@@ -2,7 +2,7 @@
 #import <Carbon/Carbon.h>
 #import <dlfcn.h>
 #import "SHSpotlight.h"
-@implementation SHHotKey {EventHotKeyRef _key;EventHandlerRef _handler;UInt32 _identifier,_code,_modifiers;NSString *_name,*_menu;OSStatus _error;}
+@implementation SHHotKey {EventHotKeyRef _key;EventHandlerRef _handler;UInt32 _identifier,_code,_modifiers;NSString *_name,*_menu,*_status;OSStatus _error;}
 // Each shortcut has its own handler; a press of the other shortcut goes on to the next handler.
 static OSStatus Invoked(EventHandlerCallRef next,EventRef event,void *context){
  (void)next;SHHotKey *self=(__bridge SHHotKey *)context;EventHotKeyID pressed={0,0};
@@ -15,11 +15,16 @@ static OSStatus Invoked(EventHandlerCallRef next,EventRef event,void *context){
 }
 - (NSString *)key:(NSString *)suffix {return [_name stringByAppendingString:suffix];}
 - (NSString *)label {return [NSUserDefaults.standardUserDefaults stringForKey:[self key:@"Label"]]?:_defaultLabel;}
+// A refused shortcut keeps its reason. For registered keys the text follows Spotlight's current setting, which can change outside the app.
+- (NSString *)status {
+ if(_status)return _status;
+ return self.spotlightConflict?[NSString stringWithFormat:NSLocalizedString(@"Spotlight also uses %@, so a press can open Spotlight. Turn on Use ⌘Space in place of Spotlight.",@"Settings status; the argument is the shortcut ⌘Space; Use ⌘Space in place of Spotlight is the check box under it"),self.label]:[NSString stringWithFormat:NSLocalizedString(@"%@ registered. Try it from another app and confirm only Superhound opens.",@"Settings status; the argument is a shortcut such as ⌘Space"),self.label];
+}
 - (BOOL)registerSaved {
  NSAssert(NSThread.isMainThread,@"hotkeys require main thread");if(_key){UnregisterEventHotKey(_key);_key=NULL;}
  UInt32 code=(UInt32)[NSUserDefaults.standardUserDefaults integerForKey:[self key:@"Code"]],mods=(UInt32)[NSUserDefaults.standardUserDefaults integerForKey:[self key:@"Modifiers"]];
  OSStatus result=_error=RegisterEventHotKey(code,mods,(EventHotKeyID){'SHND',_identifier},GetApplicationEventTarget(),kEventHotKeyExclusive,&_key);if(result!=noErr)_key=NULL;
- _status=result==noErr?[NSString stringWithFormat:NSLocalizedString(@"%@ registered. Try it from another app and confirm only Superhound opens.",@"Settings status; the argument is a shortcut such as ⌘Space"),self.label]:result==eventHotKeyExistsErr?[NSString stringWithFormat:NSLocalizedString(@"%@ is in use by another app. Use %@ in the menu bar, or choose other keys.",@"Settings status; the first argument is a shortcut such as ⌘Space, the second a menu item name such as Search"),self.label,_menu]:[NSString stringWithFormat:NSLocalizedString(@"%@ is unavailable (error %d). Use %@ in the menu bar, change the competing shortcut, then Retry.",@"Settings status; the first argument is a shortcut, the second an error number, the third a menu item name such as Search; Retry is a button title"),self.label,(int)result,_menu];
+ _status=result==noErr?nil:result==eventHotKeyExistsErr?[NSString stringWithFormat:NSLocalizedString(@"%@ is in use by another app. Use %@ in the menu bar, or choose other keys.",@"Settings status; the first argument is a shortcut such as ⌘Space, the second a menu item name such as Search"),self.label,_menu]:[NSString stringWithFormat:NSLocalizedString(@"%@ is unavailable (error %d). Use %@ in the menu bar, change the competing shortcut, then Retry.",@"Settings status; the first argument is a shortcut, the second an error number, the third a menu item name such as Search; Retry is a button title"),self.label,(int)result,_menu];
  return result==noErr;
 }
 - (BOOL)recordEvent:(NSEvent *)event {
@@ -35,6 +40,7 @@ static OSStatus Invoked(EventHandlerCallRef next,EventRef event,void *context){
 - (void)pause {if(_key){UnregisterEventHotKey(_key);_key=NULL;}}
 - (BOOL)registered {return _key!=NULL;}
 - (BOOL)commandSpace {NSUserDefaults *d=NSUserDefaults.standardUserDefaults;return [d integerForKey:[self key:@"Code"]]==kVK_Space && [d integerForKey:[self key:@"Modifiers"]]==cmdKey;}
+- (BOOL)spotlightConflict {NSUserDefaults *d=NSUserDefaults.standardUserDefaults;return _key && SHSpotlightConflict(SHHotKey.spotlightHotKeys,[d integerForKey:[self key:@"Code"]],[d integerForKey:[self key:@"Modifiers"]]);}
 - (void)leaveCommandSpace {if(self.commandSpace)[self saveCode:kVK_Space modifiers:optionKey label:@"⌥Space"];}
 - (BOOL)replaceSpotlight:(BOOL)replace {if(![SHHotKey setSpotlightEnabled:!replace])return NO;if(replace)[self useDefault];else [self leaveCommandSpace];return YES;}
 + (NSDictionary *)spotlightHotKeys {CFPreferencesAppSynchronize(CFSTR("com.apple.symbolichotkeys"));id keys=CFBridgingRelease(CFPreferencesCopyAppValue(CFSTR("AppleSymbolicHotKeys"),CFSTR("com.apple.symbolichotkeys")));return [keys isKindOfClass:NSDictionary.class]?keys:@{};}

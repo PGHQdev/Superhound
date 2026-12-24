@@ -67,6 +67,9 @@
 /* No comment */
 "A command has no location in Finder." = "コマンドにはFinder上の場所がありません。";
 
+/* Text of the alert at launch when Spotlight and Superhound have the same shortcut */
+"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings." = "⌘Spaceを押すと、Superhoundの代わりにSpotlightが開くことがあります。SuperhoundはSpotlightの⌘Spaceショートカットをオフにできます。この設定はあとから「設定」で変更できます。";
+
 /* Menu bar menu item; keep it short */
 "About Superhound" = "Superhoundについて";
 
@@ -461,6 +464,12 @@
 
 /* System command name in search results: turn the display off */
 "Sleep Display" = "ディスプレイをスリープ";
+
+/* Settings status; the argument is the shortcut ⌘Space; Use ⌘Space in place of Spotlight is the check box under it */
+"Spotlight also uses %@, so a press can open Spotlight. Turn on Use ⌘Space in place of Spotlight." = "Spotlightも%@を使用しているため、Spotlightが開くことがあります。「Spotlightの代わりに⌘Spaceを使用」をオンにしてください。";
+
+/* Title of the alert at launch when Spotlight and Superhound have the same shortcut */
+"Spotlight also uses ⌘Space" = "Spotlightも⌘Spaceを使用しています";
 
 /* System command name in search results */
 "Start Screen Saver" = "スクリーンセーバを開始";

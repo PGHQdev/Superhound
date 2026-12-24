@@ -67,6 +67,9 @@
 /* No comment */
 "A command has no location in Finder." = "Un comando no tiene ubicación en el Finder.";
 
+/* Text of the alert at launch when Spotlight and Superhound have the same shortcut */
+"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings." = "Al pulsar ⌘Space se puede abrir Spotlight en lugar de Superhound. Superhound puede desactivar la función rápida ⌘Space de Spotlight. Puedes cambiarlo más tarde en Ajustes.";
+
 /* Menu bar menu item; keep it short */
 "About Superhound" = "Acerca de Superhound";
 
@@ -461,6 +464,12 @@
 
 /* System command name in search results: turn the display off */
 "Sleep Display" = "Poner la pantalla en reposo";
+
+/* Settings status; the argument is the shortcut ⌘Space; Use ⌘Space in place of Spotlight is the check box under it */
+"Spotlight also uses %@, so a press can open Spotlight. Turn on Use ⌘Space in place of Spotlight." = "Spotlight también usa %@, así que puede abrirse Spotlight. Activa “Usar ⌘Space en lugar de Spotlight”.";
+
+/* Title of the alert at launch when Spotlight and Superhound have the same shortcut */
+"Spotlight also uses ⌘Space" = "Spotlight también usa ⌘Space";
 
 /* System command name in search results */
 "Start Screen Saver" = "Iniciar salvapantallas";

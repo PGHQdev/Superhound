@@ -64,9 +64,19 @@ static NSString *const LicensePublicKey=@"BB1mBfflJqWXPJerDDR+MLSwGOCcP/HFGM8f+H
  [_library start];[_updater start];
  // The key keeps its old name, so users of a version that opened Settings once do not see the Welcome window after an update.
  if(![NSUserDefaults.standardUserDefaults boolForKey:@"setupShown"]){[_welcome show];[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"setupShown"];}
+ // The first launch has the Spotlight switch in the Welcome window. The alert runs from the run loop, so launch ends first and catalog updates continue under it.
+ else if(_hotKey.spotlightConflict && ![NSUserDefaults.standardUserDefaults boolForKey:@"spotlightOffered"])[self performSelector:@selector(offerSpotlight) withObject:nil afterDelay:0];
  // Registered once; later launches respect the choice made in the menu or System Settings.
  if(![NSUserDefaults.standardUserDefaults boolForKey:@"loginItemOffered"]){[SMAppService.mainAppService registerAndReturnError:nil];[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"loginItemOffered"];}
  SHMeasure(@"launch_delegate_to_ready",launched);
+}
+// Asked once. The search shortcut stops while the alert is open, so ⌘Space does not open the panel under it.
+- (void)offerSpotlight {
+ [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"spotlightOffered"];[NSApp activateIgnoringOtherApps:YES];NSAlert *alert=NSAlert.new;alert.messageText=NSLocalizedString(@"Spotlight also uses ⌘Space",@"Title of the alert at launch when Spotlight and Superhound have the same shortcut");
+ alert.informativeText=NSLocalizedString(@"A press of ⌘Space can open Spotlight in place of Superhound. Superhound can turn off Spotlight’s ⌘Space shortcut. You can change this later in Settings.",@"Text of the alert at launch when Spotlight and Superhound have the same shortcut");
+ [alert addButtonWithTitle:NSLocalizedString(@"Use ⌘Space in place of Spotlight",@"Settings check box")];[alert addButtonWithTitle:NSLocalizedString(@"Not Now",@"Alert button")].keyEquivalent=@"\e";
+ [_hotKey pause];BOOL replace=[alert runModal]==NSAlertFirstButtonReturn,saved=!replace || [_hotKey replaceSpotlight:YES];if(!_hotKey.registered)[_hotKey registerSaved];
+ if(!saved)[_settings show];
 }
 - (void)search:(id)sender {(void)sender;[_panel toggle];}
 - (void)history:(id)sender {(void)sender;[_panel toggleHistory];}
