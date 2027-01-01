@@ -138,6 +138,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  SHBrandButton *_menuButton;
  NSBox *_tint;
  CGFloat _top,_floor;
+ double _restoredAt;
 }
 - (instancetype)initWithQueries:(SHQueryController *)queries {
  SHPanel *panel=[[SHPanel alloc] initWithContentRect:NSMakeRect(0,0,Width,Top+MaxRows+Bottom) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
@@ -261,7 +262,7 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
 - (void)dismiss:(BOOL)restore {
  [self clearCompletion];[_queries cancel];_queuedOpen=nil;[self hover:NO];if(self.window.attachedSheet)[self.window endSheet:self.window.attachedSheet];[self.window orderOut:nil];_error=nil;
  if(QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.isVisible)[QLPreviewPanel.sharedPreviewPanel orderOut:nil];
- if(restore && _previous && _previous.processIdentifier!=NSProcessInfo.processInfo.processIdentifier)[_previous activateWithOptions:0];
+ if(restore && _previous && _previous.processIdentifier!=NSProcessInfo.processInfo.processIdentifier){_restoredAt=SHTime();[_previous activateWithOptions:0];}
 }
 - (void)windowDidResignKey:(NSNotification *)notification {(void)notification;if(self.window.isVisible && !(QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.isVisible))[self dismiss:NO];}
 - (void)updateSnapshot:(SHSearchSnapshot *)snapshot status:(NSString *)status {
@@ -270,7 +271,20 @@ static void Copy(NSString *text){NSPasteboard *board=NSPasteboard.generalPastebo
  if(self.window.isVisible){if(changed && !_history)[self search:NO];else [self updateStatus];}
 }
 // The error stays in the status line until the query changes; a search that is still in progress does not replace it.
-- (void)showError:(NSString *)error {_error=error;if(!self.window.isVisible)[self show:_history];[self updateStatus];NSAccessibilityPostNotification(_section,NSAccessibilityValueChangedNotification);}
+// Re-opening immediately after dismiss:YES races with the previous app finishing activation, which would resign key and close the error panel.
+- (void)showError:(NSString *)error {
+ _error=error;
+ if(!self.window.isVisible){
+  double elapsed=SHTime()-_restoredAt;
+  if(_restoredAt>0 && elapsed<0.15){
+   __weak typeof(self) weak=self;
+   dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)((0.15-elapsed)*NSEC_PER_SEC)),dispatch_get_main_queue(),^{SHSearchPanelController *self=weak;if(!self || ![self->_error isEqual:error])return;if(!self.window.isVisible)[self show:self->_history];[self updateStatus];NSAccessibilityPostNotification(self->_section,NSAccessibilityValueChangedNotification);});
+   return;
+  }
+  [self show:_history];
+ }
+ [self updateStatus];NSAccessibilityPostNotification(_section,NSAccessibilityValueChangedNotification);
+}
 // The band above the rows names the list for an empty query or a category word with its count, and otherwise shows only an error or no matches; the indexing note sits at its right.
 - (void)updateStatus {
  // The web search row alone still counts as no matches.
