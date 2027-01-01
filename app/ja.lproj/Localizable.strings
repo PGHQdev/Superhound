@@ -149,6 +149,9 @@
 /* Action menu item */
 "Copy Path" = "パスをコピー";
 
+/* Settings popup item: copy the chosen emoji */
+"Copy to clipboard" = "クリップボードにコピー";
+
 /* Error when the app could not come to the front */
 "Could not activate this app." = "このアプリを前面に表示できませんでした。";
 
@@ -217,6 +220,9 @@
 
 /* Row detail; Return is the key name */
 "Emoji · Return to copy" = "絵文字 · Returnでコピー";
+
+/* Row detail; Return is the key name */
+"Emoji · Return to type" = "絵文字 · Returnで入力";
 
 /* Alert button
    System command name in search results */
@@ -402,6 +408,9 @@
 /* Settings button: register the shortcuts again; 100 points wide */
 "Retry" = "再試行";
 
+/* Settings note under the emoji menu; Return and ⌘Return are key names */
+"Return uses this choice. ⌘Return does the other." = "Returnはこの選択を使います。⌘Returnはもう一方を行います。";
+
 /* Action menu item */
 "Reveal in Finder" = "Finderに表示";
 
@@ -501,6 +510,9 @@
 /* No comment */
 "Superhound could not check for updates" = "Superhoundはアップデートを確認できませんでした";
 
+/* No comment */
+"Superhound could not type this emoji." = "この絵文字を入力できませんでした。";
+
 /* Uninstall alert text when this Mac has no license */
 "Superhound gives ⌘Space back to Spotlight if it took it, deletes its settings, catalog, learned ranking, and clipboard history, and moves itself to the Trash. Your files stay as they are." = "Superhoundは、⌘SpaceをSpotlightから引き継いでいる場合はSpotlightに戻し、設定、カタログ、学習した並び順、クリップボード履歴を削除して、自身をゴミ箱に入れます。ファイルはそのまま残ります。";
 
@@ -580,6 +592,18 @@
 /* No comment */
 "The download is not the expected version of Superhound." = "ダウンロードしたファイルは想定されたバージョンのSuperhoundではありません。";
 
+/* Error in the search panel when a password field or another secure input has the keyboard */
+"The emoji is copied. Secure keyboard input is on, so nothing was typed." = "絵文字をコピーしました。セキュアなキーボード入力がオンのため、入力されませんでした。";
+
+/* No comment */
+"The emoji is copied. Superhound could not return to the previous app, so nothing was typed." = "絵文字をコピーしました。Superhoundが前のアプリに戻れなかったため、入力されませんでした。";
+
+/* No comment */
+"The emoji is copied. Superhound could not type it into the previous app." = "絵文字をコピーしました。Superhoundは前のアプリに入力できませんでした。";
+
+/* System Settings → Privacy & Security → Accessibility is the place in System Settings */
+"The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility." = "絵文字をコピーしました。アプリに入力するには、「システム設定」→「プライバシーとセキュリティ」→「アクセシビリティ」でSuperhoundを許可してください。";
+
 /* No comment */
 "The items in the Trash are deleted permanently. You cannot undo this." = "ゴミ箱の項目は完全に削除されます。この操作は取り消せません。";
 
@@ -648,6 +672,12 @@
 
 /* System command name in search results: mute or unmute the sound */
 "Toggle Mute" = "消音を切り替える";
+
+/* Action menu item verb: insert the emoji into the app Superhound was opened from */
+"Type into App" = "アプリに入力";
+
+/* Settings popup item: insert the chosen emoji into the app Superhound was opened from */
+"Type into app directly" = "アプリに直接入力";
 
 /* Alert button */
 "Try Again" = "やり直す";
@@ -740,7 +770,7 @@
 "link" = "リンク";
 
 /* Welcome window note; Allow is the button title in the macOS permission window; Accessibility is the System Settings item */
-"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history." = "macOSは「書類」などのフォルダへのアクセスを一度だけ確認します。Superhoundがファイルを見つけられるように「許可」をクリックしてください。クリップボード履歴から初めてペーストするときは、アクセシビリティへのアクセスも確認されます。";
+"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history or type an emoji into an app." = "macOSは「書類」などのフォルダへのアクセスを一度だけ確認します。Superhoundがファイルを見つけられるように「許可」をクリックしてください。クリップボード履歴から初めてペーストするとき、または絵文字をアプリに入力するときは、アクセシビリティへのアクセスも確認されます。";
 
 /* Error in the search panel; Privacy & Security → Automation is the place in System Settings */
 "macOS blocked this command. Allow Superhound in Privacy & Security → Automation." = "macOSがこのコマンドをブロックしました。「プライバシーとセキュリティ」→「オートメーション」でSuperhoundを許可してください。";

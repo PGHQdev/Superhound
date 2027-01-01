@@ -149,6 +149,9 @@
 /* Action menu item */
 "Copy Path" = "拷贝路径";
 
+/* Settings popup item: copy the chosen emoji */
+"Copy to clipboard" = "拷贝到剪贴板";
+
 /* Error when the app could not come to the front */
 "Could not activate this app." = "无法将此App切换到前台。";
 
@@ -217,6 +220,9 @@
 
 /* Row detail; Return is the key name */
 "Emoji · Return to copy" = "表情符号 · 按Return键拷贝";
+
+/* Row detail; Return is the key name */
+"Emoji · Return to type" = "表情符号 · 按Return键输入";
 
 /* Alert button
    System command name in search results */
@@ -402,6 +408,9 @@
 /* Settings button: register the shortcuts again; 100 points wide */
 "Retry" = "重试";
 
+/* Settings note under the emoji menu; Return and ⌘Return are key names */
+"Return uses this choice. ⌘Return does the other." = "Return键执行此选项。⌘Return执行另一项。";
+
 /* Action menu item */
 "Reveal in Finder" = "在访达中显示";
 
@@ -501,6 +510,9 @@
 /* No comment */
 "Superhound could not check for updates" = "Superhound无法检查更新";
 
+/* No comment */
+"Superhound could not type this emoji." = "Superhound无法输入这个表情符号。";
+
 /* Uninstall alert text when this Mac has no license */
 "Superhound gives ⌘Space back to Spotlight if it took it, deletes its settings, catalog, learned ranking, and clipboard history, and moves itself to the Trash. Your files stay as they are." = "如果Superhound占用了⌘Space，它会将其还给“聚焦”，删除自身的设置、索引、学习到的排序和剪贴板历史记录，并将自身移到废纸篓。你的文件保持不变。";
 
@@ -580,6 +592,18 @@
 /* No comment */
 "The download is not the expected version of Superhound." = "下载的文件不是预期的Superhound版本。";
 
+/* Error in the search panel when a password field or another secure input has the keyboard */
+"The emoji is copied. Secure keyboard input is on, so nothing was typed." = "表情符号已拷贝。安全键盘输入已开启，因此未输入任何内容。";
+
+/* No comment */
+"The emoji is copied. Superhound could not return to the previous app, so nothing was typed." = "表情符号已拷贝。Superhound无法返回之前的App，因此未输入任何内容。";
+
+/* No comment */
+"The emoji is copied. Superhound could not type it into the previous app." = "表情符号已拷贝。Superhound无法将其输入到之前的App。";
+
+/* System Settings → Privacy & Security → Accessibility is the place in System Settings */
+"The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility." = "表情符号已拷贝。要将其输入到App，请在“系统设置”→“隐私与安全性”→“辅助功能”中允许Superhound。";
+
 /* No comment */
 "The items in the Trash are deleted permanently. You cannot undo this." = "废纸篓中的项目将被永久删除。此操作无法撤销。";
 
@@ -648,6 +672,12 @@
 
 /* System command name in search results: mute or unmute the sound */
 "Toggle Mute" = "切换静音";
+
+/* Action menu item verb: insert the emoji into the app Superhound was opened from */
+"Type into App" = "输入到App";
+
+/* Settings popup item: insert the chosen emoji into the app Superhound was opened from */
+"Type into app directly" = "直接输入到App";
 
 /* Alert button */
 "Try Again" = "重试";
@@ -740,7 +770,7 @@
 "link" = "链接";
 
 /* Welcome window note; Allow is the button title in the macOS permission window; Accessibility is the System Settings item */
-"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history." = "macOS会询问一次是否允许访问“文稿”等文件夹。请点按“允许”，以便Superhound找到你的文件。首次从剪贴板历史记录粘贴时，macOS还会请求“辅助功能”权限。";
+"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history or type an emoji into an app." = "macOS会询问一次是否允许访问“文稿”等文件夹。请点按“允许”，以便Superhound找到你的文件。首次从剪贴板历史记录粘贴或将表情符号输入到App时，macOS还会请求“辅助功能”权限。";
 
 /* Error in the search panel; Privacy & Security → Automation is the place in System Settings */
 "macOS blocked this command. Allow Superhound in Privacy & Security → Automation." = "macOS阻止了此命令。请在“隐私与安全性”→“自动化”中允许Superhound。";

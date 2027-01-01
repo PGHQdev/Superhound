@@ -33,7 +33,7 @@ static CGFloat RowHeight(NSArray *row){CGFloat height=0;for(NSUInteger i=1;i<row
  // Before the first folder, the empty list says what to do.
  _empty=SHLabel(view,NSLocalizedString(@"Only selected folders are searched. Click Add Folder… to add one.",@"Add Folder… is the button title in Settings"),NSMakeRect(60,0,Text-32,20),13,YES);_empty.alignment=NSTextAlignmentCenter;
  NSButton *add=SHButton(view,NSLocalizedString(@"Add Folder…",@"Settings button; 120 points wide"),NSMakeRect(40,0,120,32),self,@selector(add:));
- NSTextField *permissions=SHLabel(view,NSLocalizedString(@"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history.",@"Welcome window note; Allow is the button title in the macOS permission window; Accessibility is the System Settings item"),NSMakeRect(44,0,Text,44),11,YES);
+ NSTextField *permissions=SHLabel(view,NSLocalizedString(@"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history or type an emoji into an app.",@"Welcome window note; Allow is the button title in the macOS permission window; Accessibility is the System Settings item"),NSMakeRect(44,0,Text,44),11,YES);
  NSTextField *step3=SHLabel(view,NSLocalizedString(@"3. Your first search",@"Welcome window step title"),NSMakeRect(24,0,Width-48,22),15,NO);
  _try=SHLabel(view,@"",NSMakeRect(44,0,Text,34),13,NO);
  NSButton *search=SHButton(view,NSLocalizedString(@"Open Search Panel",@"Welcome window button; 170 points wide"),NSMakeRect(40,0,170,32),self,@selector(search:));

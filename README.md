@@ -76,7 +76,7 @@ Measured on 2026-10-23 on a MacBook Air with Apple M1, 16 GB of memory, and macO
 | 🎨 **Convert colours** | `#ff5733`, `rgb(255 87 51)`, `hsl(11 100% 60%)` | Copy it as hex or rgb; ⌘K has every form |
 | 🌐 **Open websites** | `github.com`, `localhost:3000` | Open it in your browser |
 | 🔍 **Search the web** | Anything, in the last row | Search it with Google, or the engine you choose in **Settings…** |
-| 😀 **Find emoji** | `fire`, `happy`, `japan`, or `emoji` for all | Copy the emoji |
+| 😀 **Find emoji** | `fire`, `happy`, `japan`, or `emoji` for all | Copy the emoji, or type it into the app you came from |
 | 💤 **Run commands** | `sleep`, `restart`, `mute`, `dark`, `empty trash`, or `commands` for all | Run it |
 | 📋 **Paste from clipboard history** | Press ⌥⌘V | Paste it |
 
@@ -135,7 +135,7 @@ If your files do not show up, add their folders in **Settings…** and click **A
 | ⌥⌘V | Open clipboard history |
 | ↑ ↓ | Select a result |
 | Return | Open, run, copy, or paste the result |
-| ⌘Return | Show a file in Finder. In clipboard history: copy only |
+| ⌘Return | Show a file in Finder. In clipboard history: copy only. On an emoji: the other of copy or type |
 | ⌘K | All actions: Open With, Quick Look, Copy Path, Move to Trash, and more |
 | ⌘Y | Quick Look |
 | ⇧⌘C | Copy path |
@@ -266,6 +266,15 @@ It does not keep:
 </details>
 
 <details>
+<summary><b>Emoji</b></summary>
+
+<br>
+
+Type a name such as `fire`, or `emoji` for the full list. Return copies the emoji. In **Settings…** you can choose **Type into app directly**: Return then inserts the emoji into the app you came from, and the clipboard stays as it was. ⌘Return does the other action. Typing needs Accessibility access. If Superhound cannot type, it copies the emoji instead.
+
+</details>
+
+<details>
 <summary><b>Licenses</b></summary>
 
 <br>
@@ -292,7 +301,7 @@ To turn off the daily check, turn off **Check for Updates Automatically** in the
 
 | Permission | When macOS asks | Without it |
 |---|---|---|
-| Accessibility | When you paste from clipboard history | Return copies the text, and you paste it yourself |
+| Accessibility | When you paste from clipboard history, or type an emoji into an app | Return copies the text, and you paste it yourself |
 | Automation for Finder, System Events, or the login window | The first use of a command such as Empty Trash or Restart | That command does not run |
 
 Restart, Shut Down, and Log Out show the macOS confirmation first. Empty Trash asks first. Lock Screen uses a private macOS call that a later macOS can break.

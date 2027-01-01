@@ -34,7 +34,7 @@ NSTextField *SHLabel(NSView *view,NSString *text,NSRect frame,CGFloat size,BOOL 
 static NSArray<NSArray<NSString *> *> *Languages(void){return @[@[@"en",@"English"],@[@"ja",@"日本語"],@[@"de",@"Deutsch"],@[@"fr",@"Français"],@[@"es",@"Español"],@[@"it",@"Italiano"],@[@"zh-Hans",@"简体中文"],@[@"pt-BR",@"Português (Brasil)"]];}
 NSButton *SHButton(NSView *view,NSString *title,NSRect frame,id target,SEL action) {NSButton *button=[NSButton buttonWithTitle:title target:target action:action];button.frame=frame;[view addSubview:button];return button;}
 - (instancetype)initWithLibrary:(SHLibrary *)library hotKey:(SHHotKey *)hotKey historyKey:(SHHotKey *)historyKey {
- NSWindow *window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,740,834) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+ NSWindow *window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,740,890) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
  if(!(self=[super initWithWindow:window]))return nil;
  _library=library;_hotKey=hotKey;_historyKey=historyKey;_roots=@[];window.title=NSLocalizedString(@"Superhound Settings",@"Settings window title");window.releasedWhenClosed=NO;window.accessibilityIdentifier=@"superhound.settings";
  NSView *view=window.contentView;
@@ -70,7 +70,14 @@ NSButton *SHButton(NSView *view,NSString *title,NSRect frame,id target,SEL actio
  NSPopUpButton *engines=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(189,20,170,28) pullsDown:NO];engines.target=self;engines.action=@selector(engine:);engines.accessibilityIdentifier=@"superhound.search.engine";engines.accessibilityLabel=NSLocalizedString(@"Web search engine",@"VoiceOver label of the search engine menu");
  NSString *chosen=[NSUserDefaults.standardUserDefaults stringForKey:@"searchEngine"];for(NSDictionary *e in SHWeb.engines){[engines addItemWithTitle:e[@"name"]];if([e[@"id"] isEqual:chosen])[engines selectItemAtIndex:engines.numberOfItems-1];}[view addSubview:engines];
  SHLabel(view,NSLocalizedString(@"The last row of each search opens your text with this engine in your browser.",nil),NSMakeRect(365,14,349,36),11,YES);
- // The completion switch sits under the web search row; completion stays off until the user turns it on.
+ // The emoji row sits under the web search row. Copy stays the choice until the user picks typing.
+ for(NSView *v in view.subviews)[v setFrameOrigin:NSMakePoint(v.frame.origin.x,v.frame.origin.y+56)];
+ SHLabel(view,NSLocalizedString(@"Emoji",@"Word that lists all emoji when typed in the search field, and the label above that list; one word"),NSMakeRect(24,28,160,24),15,NO);
+ NSPopUpButton *emoji=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(189,24,280,28) pullsDown:NO];emoji.target=self;emoji.action=@selector(emoji:);emoji.accessibilityIdentifier=@"superhound.emoji.action";emoji.accessibilityLabel=NSLocalizedString(@"Emoji",@"Word that lists all emoji when typed in the search field, and the label above that list; one word");
+ [emoji addItemWithTitle:NSLocalizedString(@"Copy to clipboard",@"Settings popup item: copy the chosen emoji")];[emoji addItemWithTitle:NSLocalizedString(@"Type into app directly",@"Settings popup item: insert the chosen emoji into the app Superhound was opened from")];
+ if([[NSUserDefaults.standardUserDefaults stringForKey:@"emojiAction"] isEqual:@"type"])[emoji selectItemAtIndex:1];[view addSubview:emoji];
+ SHLabel(view,NSLocalizedString(@"Return uses this choice. ⌘Return does the other.",@"Settings note under the emoji menu; Return and ⌘Return are key names"),NSMakeRect(44,4,670,22),11,YES);
+ // The completion switch sits under the emoji row; completion stays off until the user turns it on.
  for(NSView *v in view.subviews)[v setFrameOrigin:NSMakePoint(v.frame.origin.x,v.frame.origin.y+56)];
  NSButton *complete=[NSButton checkboxWithTitle:NSLocalizedString(@"Complete the top result as you type",@"Settings check box") target:self action:@selector(complete:)];complete.frame=NSMakeRect(24,34,690,24);complete.accessibilityIdentifier=@"superhound.completion";
  complete.state=[NSUserDefaults.standardUserDefaults boolForKey:@"inlineCompletion"]?NSControlStateValueOn:NSControlStateValueOff;[view addSubview:complete];
@@ -118,6 +125,7 @@ void SHChooseFolders(NSWindow *window,SHLibrary *library,NSString *replacing) {
 }
 - (void)complete:(NSButton *)sender {[NSUserDefaults.standardUserDefaults setBool:sender.state==NSControlStateValueOn forKey:@"inlineCompletion"];}
 - (void)engine:(NSPopUpButton *)sender {[NSUserDefaults.standardUserDefaults setObject:SHWeb.engines[(NSUInteger)sender.indexOfSelectedItem][@"id"] forKey:@"searchEngine"];}
+- (void)emoji:(NSPopUpButton *)sender {[NSUserDefaults.standardUserDefaults setObject:sender.indexOfSelectedItem?@"type":@"copy" forKey:@"emojiAction"];}
 // AppKit reads the language only at launch, so a change offers to relaunch, with the alert text of the macOS Language & Region pane.
 - (void)language:(NSPopUpButton *)sender {
  NSInteger i=sender.indexOfSelectedItem;if(i<=0)[NSUserDefaults.standardUserDefaults removeObjectForKey:@"AppleLanguages"];else [NSUserDefaults.standardUserDefaults setObject:@[Languages()[(NSUInteger)i-1][0]] forKey:@"AppleLanguages"];
