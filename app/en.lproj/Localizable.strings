@@ -604,14 +604,8 @@
 /* No comment */
 "The download is not the expected version of Superhound." = "The download is not the expected version of Superhound.";
 
-/* Error in the search panel when a password field or another secure input has the keyboard */
-"The emoji is copied. Secure keyboard input is on, so nothing was typed." = "The emoji is copied. Secure keyboard input is on, so nothing was typed.";
-
 /* No comment */
 "The emoji is copied. Superhound could not return to the previous app, so nothing was typed." = "The emoji is copied. Superhound could not return to the previous app, so nothing was typed.";
-
-/* No comment */
-"The emoji is copied. Superhound could not type it into the previous app." = "The emoji is copied. Superhound could not type it into the previous app.";
 
 /* System Settings → Privacy & Security → Accessibility is the place in System Settings */
 "The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility." = "The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility.";

@@ -32,52 +32,67 @@ static BOOL AccessibilityTrusted(void){
 static void CopyText(NSString *text){
  NSPasteboard *board=NSPasteboard.generalPasteboard;[board clearContents];[board setString:text forType:NSPasteboardTypeString];[board setString:@"" forType:SHOwnCopyType];
 }
-// The key press goes when the previous app is in front again; after 1 second without it, nothing is pasted.
+static NSMutableSet<NSNumber *> *SyntheticChanges(void){static NSMutableSet<NSNumber *> *changes;if(!changes)changes=NSMutableSet.set;return changes;}
+static void RememberSyntheticChange(NSInteger count){NSMutableSet *changes=SyntheticChanges();if(changes.count>32)[changes removeAllObjects];[changes addObject:@(count)];}
 // kVK_ANSI_V is the V key position of ANSI and JIS keyboards; a layout with another letter there gets that letter's shortcut.
+static void SendPaste(void){
+ CGEventSourceRef source=CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
+ for(int down=1;down>=0;down--){CGEventRef key=CGEventCreateKeyboardEvent(source,kVK_ANSI_V,down);CGEventSetFlags(key,kCGEventFlagMaskCommand);CGEventPost(kCGHIDEventTap,key);CFRelease(key);}
+ if(source)CFRelease(source);
+}
+// The key press goes when the previous app is in front again; after 1 second without it, nothing is pasted.
 static void PressPaste(NSUInteger tries,void (^completion)(NSString *)){
  BOOL waiting=NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier==NSProcessInfo.processInfo.processIdentifier;
  if(waiting && tries){dispatch_after(dispatch_time(DISPATCH_TIME_NOW,50*NSEC_PER_MSEC),dispatch_get_main_queue(),^{PressPaste(tries-1,completion);});return;}
  if(waiting){completion(NSLocalizedString(@"The text is copied. Superhound could not return to the previous app, so nothing was pasted.",nil));return;}
- CGEventSourceRef source=CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
- for(int down=1;down>=0;down--){CGEventRef key=CGEventCreateKeyboardEvent(source,kVK_ANSI_V,down);CGEventSetFlags(key,kCGEventFlagMaskCommand);CGEventPost(kCGHIDEventTap,key);CFRelease(key);}
- if(source)CFRelease(source);completion(nil);
+ SendPaste();completion(nil);
 }
 // A key press into another app needs Accessibility access. macOS asks once in each launch; without access the text stays copied.
 static void Paste(void (^completion)(NSString *)){
  if(AccessibilityTrusted())PressPaste(20,completion);else completion(NSLocalizedString(@"The text is copied. To paste with Return, allow Superhound in System Settings → Privacy & Security → Accessibility.",@"System Settings → Privacy & Security → Accessibility is the place in System Settings"));
 }
-// Posts one keyboard event pair per grapheme cluster so a ZWJ emoji stays one character. CGEventKeyboardSetUnicodeString takes at most 20 UTF-16 units.
-// Flags are cleared so a held Command from ⌘Return does not turn the event into a shortcut. Returns NO when an event could not be made.
-static BOOL PostUnicode(NSString *text){
- if(!text.length)return NO;
- CGEventSourceRef source=CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);__block BOOL posted=NO,failed=NO;
- [text enumerateSubstringsInRange:NSMakeRange(0,text.length) options:NSStringEnumerationByComposedCharacterSequences usingBlock:^(NSString *cluster,NSRange range,NSRange enclosing,BOOL *stop){
-  (void)range;(void)enclosing;NSUInteger i=0;
-  while(i<cluster.length){
-   NSUInteger n=MIN((NSUInteger)20,cluster.length-i);
-   if(n && i+n<cluster.length){unichar last=[cluster characterAtIndex:i+n-1];if(last>=0xD800 && last<=0xDBFF)n--;}
-   if(!n){failed=YES;*stop=YES;return;}
-   UniChar chars[20];[cluster getCharacters:chars range:NSMakeRange(i,n)];
-   for(int down=1;down>=0;down--){
-    CGEventRef key=CGEventCreateKeyboardEvent(source,0,down);
-    if(!key){failed=YES;*stop=YES;return;}
-    CGEventSetFlags(key,0);CGEventKeyboardSetUnicodeString(key,(UniCharCount)n,chars);
-    CGEventPost(kCGHIDEventTap,key);CFRelease(key);posted=YES;
-   }
-   i+=n;
-  }
- }];
- if(source)CFRelease(source);return posted && !failed;
+static NSArray<NSDictionary<NSPasteboardType,NSData *> *> *SavePasteboard(NSPasteboard *board){
+ NSMutableArray *items=NSMutableArray.array;NSUInteger total=0;const NSUInteger limit=50*1024*1024;
+ for(NSPasteboardItem *item in board.pasteboardItems){
+  NSMutableDictionary *saved=NSMutableDictionary.dictionary;
+  for(NSPasteboardType type in item.types){NSData *data=[item dataForType:type];if(!data || total+data.length>limit)continue;saved[type]=data;total+=data.length;}
+  if(saved.count)[items addObject:saved];
+ }
+ return items;
 }
-// Types into the expected app once it is in front. After 1 second without that app, the emoji is copied instead.
-// Events are posted once: a later retry could insert the emoji twice. Apps that ignore Unicode key events are not given a silent paste, because that would touch the clipboard the setting asked to leave alone, and a missed insert cannot be detected without risking a second insert.
+static NSInteger WriteTransientText(NSPasteboard *board,NSString *text){
+ [board clearContents];NSPasteboardItem *item=NSPasteboardItem.new;[item setString:text forType:NSPasteboardTypeString];
+ [item setData:NSData.data forType:@"org.nspasteboard.TransientType"];[item setData:NSData.data forType:@"org.nspasteboard.AutoGeneratedType"];[item setData:NSData.data forType:SHOwnCopyType];
+ [board writeObjects:@[item]];return board.changeCount;
+}
+static void RestorePasteboard(NSPasteboard *board,NSArray<NSDictionary<NSPasteboardType,NSData *> *> *saved){
+ [board clearContents];if(!saved.count)return;
+ NSMutableArray<NSPasteboardItem *> *items=NSMutableArray.array;
+ for(NSDictionary<NSPasteboardType,NSData *> *entry in saved){NSPasteboardItem *item=NSPasteboardItem.new;for(NSPasteboardType type in entry)[item setData:entry[type] forType:type];[items addObject:item];}
+ if(!saved.firstObject[@"org.nspasteboard.TransientType"])[items.firstObject setData:NSData.data forType:@"org.nspasteboard.TransientType"];
+ [board writeObjects:items];
+}
+// Inserts the emoji via a transient ⌘V paste once the expected app is in front, then restores the previous clipboard without changing clipboard history.
+// CGEventKeyboardSetUnicodeString is ignored by Chromium, Electron, and many other apps for non-BMP emoji, whereas ⌘V works everywhere.
+static NSArray<NSDictionary<NSPasteboardType,NSData *> *> *SavedPasteboard;
+static NSInteger TempPasteboardChangeCount;
+static NSUInteger PasteGeneration;
+static void PasteEmojiNow(NSString *text,pid_t pid,void (^completion)(NSString *)){
+ if(NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier!=pid){CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Superhound could not return to the previous app, so nothing was typed.",nil));return;}
+ NSPasteboard *board=NSPasteboard.generalPasteboard;
+ if(!SavedPasteboard || board.changeCount!=TempPasteboardChangeCount)SavedPasteboard=SavePasteboard(board);
+ NSInteger temp=WriteTransientText(board,text);TempPasteboardChangeCount=temp;RememberSyntheticChange(temp);
+ NSUInteger generation=++PasteGeneration;SendPaste();
+ dispatch_after(dispatch_time(DISPATCH_TIME_NOW,300*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+  if(generation!=PasteGeneration)return;
+  NSArray *saved=SavedPasteboard;SavedPasteboard=nil;if(board.changeCount!=temp)return;
+  RestorePasteboard(board,saved);RememberSyntheticChange(board.changeCount);
+ });
+ completion(nil);
+}
 static void TypeWhenReady(NSString *text,pid_t pid,NSUInteger tries,void (^completion)(NSString *)){
  NSRunningApplication *front=NSWorkspace.sharedWorkspace.frontmostApplication;
- if(front.processIdentifier==pid){
-  if(IsSecureEventInputEnabled()){CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Secure keyboard input is on, so nothing was typed.",@"Error in the search panel when a password field or another secure input has the keyboard"));return;}
-  if(PostUnicode(text)){completion(nil);return;}
-  CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Superhound could not type it into the previous app.",nil));return;
- }
+ if(front.processIdentifier==pid){dispatch_after(dispatch_time(DISPATCH_TIME_NOW,30*NSEC_PER_MSEC),dispatch_get_main_queue(),^{PasteEmojiNow(text,pid,completion);});return;}
  if(tries){dispatch_after(dispatch_time(DISPATCH_TIME_NOW,50*NSEC_PER_MSEC),dispatch_get_main_queue(),^{TypeWhenReady(text,pid,tries-1,completion);});return;}
  CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Superhound could not return to the previous app, so nothing was typed.",nil));
 }
@@ -89,6 +104,9 @@ static void Type(NSDictionary *result,void (^completion)(NSString *)){
  TypeWhenReady(text,pid,20,completion);
 }
 @implementation SHResultActions
++ (BOOL)isSyntheticPasteboardChange:(NSInteger)changeCount {
+ NSNumber *key=@(changeCount);NSMutableSet *changes=SyntheticChanges();if(![changes containsObject:key])return NO;[changes removeObject:key];return YES;
+}
 + (void)run:(NSString *)command completion:(void (^)(NSString *))completion {
  // Restart, Shut Down, and Log Out ask for confirmation in the system dialog (Apple Technical Q&A QA1134).
  // The events go without a reply: the login window can hold the reply while its dialog is open.

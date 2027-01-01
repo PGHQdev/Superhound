@@ -592,14 +592,8 @@
 /* No comment */
 "The download is not the expected version of Superhound." = "La descarga no es la versión esperada de Superhound.";
 
-/* Error in the search panel when a password field or another secure input has the keyboard */
-"The emoji is copied. Secure keyboard input is on, so nothing was typed." = "El emoji se ha copiado. La entrada de teclado segura está activa, así que no se ha escrito nada.";
-
 /* No comment */
 "The emoji is copied. Superhound could not return to the previous app, so nothing was typed." = "El emoji se ha copiado. Superhound no ha podido volver a la app anterior, así que no se ha escrito nada.";
-
-/* No comment */
-"The emoji is copied. Superhound could not type it into the previous app." = "El emoji se ha copiado. Superhound no ha podido escribirlo en la app anterior.";
 
 /* System Settings → Privacy & Security → Accessibility is the place in System Settings */
 "The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility." = "El emoji se ha copiado. Para escribirlo en la app, activa Superhound en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad.";
