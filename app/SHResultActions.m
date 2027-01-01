@@ -1,4 +1,5 @@
 #import "SHResultActions.h"
+#import "SHSearchPanelController.h"
 #import <CoreAudio/CoreAudio.h>
 #import <dlfcn.h>
 #import <ApplicationServices/ApplicationServices.h>
@@ -24,6 +25,13 @@ static NSString *EjectAll(void){
  }
  return failed?[NSString stringWithFormat:NSLocalizedString(@"%lu of %lu disks could not be ejected. An app may be using them.",@"The first argument is the number of failed disks, the second the number of all disks"),(unsigned long)failed,(unsigned long)(failed+ejected)]:ejected?nil:NSLocalizedString(@"There are no disks to eject.",nil);
 }
+// A key press into another app needs Accessibility access. macOS asks once in each launch.
+static BOOL AccessibilityTrusted(void){
+ static BOOL asked;BOOL trusted=AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{(__bridge NSString *)kAXTrustedCheckOptionPrompt:@(!asked)});asked=YES;return trusted;
+}
+static void CopyText(NSString *text){
+ NSPasteboard *board=NSPasteboard.generalPasteboard;[board clearContents];[board setString:text forType:NSPasteboardTypeString];[board setString:@"" forType:SHOwnCopyType];
+}
 // The key press goes when the previous app is in front again; after 1 second without it, nothing is pasted.
 // kVK_ANSI_V is the V key position of ANSI and JIS keyboards; a layout with another letter there gets that letter's shortcut.
 static void PressPaste(NSUInteger tries,void (^completion)(NSString *)){
@@ -36,8 +44,49 @@ static void PressPaste(NSUInteger tries,void (^completion)(NSString *)){
 }
 // A key press into another app needs Accessibility access. macOS asks once in each launch; without access the text stays copied.
 static void Paste(void (^completion)(NSString *)){
- static BOOL asked;BOOL trusted=AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)@{(__bridge NSString *)kAXTrustedCheckOptionPrompt:@(!asked)});asked=YES;
- if(trusted)PressPaste(20,completion);else completion(NSLocalizedString(@"The text is copied. To paste with Return, allow Superhound in System Settings → Privacy & Security → Accessibility.",@"System Settings → Privacy & Security → Accessibility is the place in System Settings"));
+ if(AccessibilityTrusted())PressPaste(20,completion);else completion(NSLocalizedString(@"The text is copied. To paste with Return, allow Superhound in System Settings → Privacy & Security → Accessibility.",@"System Settings → Privacy & Security → Accessibility is the place in System Settings"));
+}
+// Posts one keyboard event pair per grapheme cluster so a ZWJ emoji stays one character. CGEventKeyboardSetUnicodeString takes at most 20 UTF-16 units.
+// Flags are cleared so a held Command from ⌘Return does not turn the event into a shortcut. Returns NO when an event could not be made.
+static BOOL PostUnicode(NSString *text){
+ if(!text.length)return NO;
+ CGEventSourceRef source=CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);__block BOOL posted=NO,failed=NO;
+ [text enumerateSubstringsInRange:NSMakeRange(0,text.length) options:NSStringEnumerationByComposedCharacterSequences usingBlock:^(NSString *cluster,NSRange range,NSRange enclosing,BOOL *stop){
+  (void)range;(void)enclosing;NSUInteger i=0;
+  while(i<cluster.length){
+   NSUInteger n=MIN((NSUInteger)20,cluster.length-i);
+   if(n && i+n<cluster.length){unichar last=[cluster characterAtIndex:i+n-1];if(last>=0xD800 && last<=0xDBFF)n--;}
+   if(!n){failed=YES;*stop=YES;return;}
+   UniChar chars[20];[cluster getCharacters:chars range:NSMakeRange(i,n)];
+   for(int down=1;down>=0;down--){
+    CGEventRef key=CGEventCreateKeyboardEvent(source,0,down);
+    if(!key){failed=YES;*stop=YES;return;}
+    CGEventSetFlags(key,0);CGEventKeyboardSetUnicodeString(key,(UniCharCount)n,chars);
+    CGEventPost(kCGHIDEventTap,key);CFRelease(key);posted=YES;
+   }
+   i+=n;
+  }
+ }];
+ if(source)CFRelease(source);return posted && !failed;
+}
+// Types into the expected app once it is in front. After 1 second without that app, the emoji is copied instead.
+// Events are posted once: a later retry could insert the emoji twice. Apps that ignore Unicode key events are not given a silent paste, because that would touch the clipboard the setting asked to leave alone, and a missed insert cannot be detected without risking a second insert.
+static void TypeWhenReady(NSString *text,pid_t pid,NSUInteger tries,void (^completion)(NSString *)){
+ NSRunningApplication *front=NSWorkspace.sharedWorkspace.frontmostApplication;
+ if(front.processIdentifier==pid){
+  if(IsSecureEventInputEnabled()){CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Secure keyboard input is on, so nothing was typed.",@"Error in the search panel when a password field or another secure input has the keyboard"));return;}
+  if(PostUnicode(text)){completion(nil);return;}
+  CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Superhound could not type it into the previous app.",nil));return;
+ }
+ if(tries){dispatch_after(dispatch_time(DISPATCH_TIME_NOW,50*NSEC_PER_MSEC),dispatch_get_main_queue(),^{TypeWhenReady(text,pid,tries-1,completion);});return;}
+ CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Superhound could not return to the previous app, so nothing was typed.",nil));
+}
+static void Type(NSDictionary *result,void (^completion)(NSString *)){
+ NSString *text=result[@"copy"];pid_t pid=(pid_t)[result[@"pid"] intValue],selfpid=NSProcessInfo.processInfo.processIdentifier;
+ if(!text.length){completion(NSLocalizedString(@"Superhound could not type this emoji.",nil));return;}
+ if(!AccessibilityTrusted()){CopyText(text);completion(NSLocalizedString(@"The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility.",@"System Settings → Privacy & Security → Accessibility is the place in System Settings"));return;}
+ if(!pid || pid==selfpid){CopyText(text);completion(NSLocalizedString(@"The emoji is copied. Superhound could not return to the previous app, so nothing was typed.",nil));return;}
+ TypeWhenReady(text,pid,20,completion);
 }
 @implementation SHResultActions
 + (void)run:(NSString *)command completion:(void (^)(NSString *))completion {
@@ -65,6 +114,7 @@ static void Paste(void (^completion)(NSString *)){
 }
 + (void)perform:(NSString *)action result:(NSDictionary *)result application:(NSURL *)application completion:(void (^)(NSString *))completion {
  if([action isEqual:@"paste"]){Paste(completion);return;}
+ if([action isEqual:@"type"]){Type(result,completion);return;}
  if([@[@"url",@"web"] containsObject:result[@"type"]]){NSURL *url=[NSURL URLWithString:result[@"url"]];completion(url && [NSWorkspace.sharedWorkspace openURL:url]?nil:NSLocalizedString(@"Could not open this in your browser.",nil));return;}
  BOOL reveal=[action isEqual:@"reveal"];
  if([result[@"type"] isEqual:@"command"]){if(reveal)completion(NSLocalizedString(@"A command has no location in Finder.",nil));else [self run:result[@"path"] completion:completion];return;}

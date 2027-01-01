@@ -6,7 +6,7 @@
 // A pasteboard type on each copy Superhound makes, so the clipboard history can name Superhound as the source.
 extern NSString *const SHOwnCopyType;
 @interface SHSearchPanelController : NSWindowController
-// action: open, reveal, openWith, or trash; see SHResultActions.
+// action: open, reveal, openWith, trash, or type; see SHResultActions.
 @property(nonatomic,copy) void (^openResult)(NSDictionary *result,NSString *action,NSURL *application);
 @property(nonatomic,strong) SHUsage *usage;
 @property(nonatomic,strong) SHEmoji *emoji;

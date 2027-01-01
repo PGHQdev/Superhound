@@ -153,6 +153,9 @@
 /* Action menu item */
 "Copy Path" = "Copia percorso";
 
+/* Settings popup item: copy the chosen emoji */
+"Copy to clipboard" = "Copia negli appunti";
+
 /* Error when the app could not come to the front */
 "Could not activate this app." = "Impossibile attivare questa app.";
 
@@ -221,6 +224,9 @@
 
 /* Row detail; Return is the key name */
 "Emoji · Return to copy" = "Emoji · Invio per copiare";
+
+/* Row detail; Return is the key name */
+"Emoji · Return to type" = "Emoji · Invio per digitare";
 
 /* Alert button
    System command name in search results */
@@ -415,6 +421,9 @@
 /* Settings button: register the shortcuts again; 100 points wide */
 "Retry" = "Riprova";
 
+/* Settings note under the emoji menu; Return and ⌘Return are key names */
+"Return uses this choice. ⌘Return does the other." = "Invio usa questa scelta. ⌘Invio fa l’altra.";
+
 /* Action menu item */
 "Reveal in Finder" = "Mostra nel Finder";
 
@@ -514,6 +523,9 @@
 /* No comment */
 "Superhound could not check for updates" = "Superhound non è riuscito a controllare gli aggiornamenti";
 
+/* No comment */
+"Superhound could not type this emoji." = "Superhound non è riuscito a digitare questa emoji.";
+
 /* Uninstall alert text when this Mac has no license */
 "Superhound gives ⌘Space back to Spotlight if it took it, deletes its settings, catalog, learned ranking, and clipboard history, and moves itself to the Trash. Your files stay as they are." = "Superhound restituisce ⌘Spazio a Spotlight se lo ha preso, elimina le proprie impostazioni, il catalogo, la classifica appresa e la cronologia degli appunti, e si sposta nel Cestino. I tuoi file restano invariati.";
 
@@ -592,6 +604,18 @@
 /* No comment */
 "The download is not the expected version of Superhound." = "Il download non è la versione attesa di Superhound.";
 
+/* Error in the search panel when a password field or another secure input has the keyboard */
+"The emoji is copied. Secure keyboard input is on, so nothing was typed." = "L’emoji è stata copiata. L’inserimento da tastiera sicuro è attivo, quindi non è stato digitato nulla.";
+
+/* No comment */
+"The emoji is copied. Superhound could not return to the previous app, so nothing was typed." = "L’emoji è stata copiata. Superhound non è riuscito a tornare all’app precedente, quindi non è stato digitato nulla.";
+
+/* No comment */
+"The emoji is copied. Superhound could not type it into the previous app." = "L’emoji è stata copiata. Superhound non è riuscito a digitarla nell’app precedente.";
+
+/* System Settings → Privacy & Security → Accessibility is the place in System Settings */
+"The emoji is copied. To type it into the app, allow Superhound in System Settings → Privacy & Security → Accessibility." = "L’emoji è stata copiata. Per digitarla nell’app, consenti Superhound in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità.";
+
 /* No comment */
 "The items in the Trash are deleted permanently. You cannot undo this." = "Gli elementi nel Cestino vengono eliminati definitivamente. L’operazione non può essere annullata.";
 
@@ -660,6 +684,12 @@
 
 /* System command name in search results: mute or unmute the sound */
 "Toggle Mute" = "Attiva/disattiva silenzio";
+
+/* Action menu item verb: insert the emoji into the app Superhound was opened from */
+"Type into App" = "Digita nell’app";
+
+/* Settings popup item: insert the chosen emoji into the app Superhound was opened from */
+"Type into app directly" = "Digita direttamente nell’app";
 
 /* Alert button */
 "Try Again" = "Riprova";
@@ -761,7 +791,7 @@
 "link" = "collegamento";
 
 /* Welcome window note; Allow is the button title in the macOS permission window; Accessibility is the System Settings item */
-"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history." = "macOS chiede una sola volta l’accesso a cartelle come Documenti. Fai clic su “Consenti” affinché Superhound possa trovare i tuoi file. macOS chiede anche l’accesso di Accessibilità la prima volta che incolli dalla cronologia degli appunti.";
+"macOS asks once for access to folders such as Documents. Click Allow so Superhound can find your files. macOS also asks for Accessibility access the first time you paste from the clipboard history or type an emoji into an app." = "macOS chiede una sola volta l’accesso a cartelle come Documenti. Fai clic su “Consenti” affinché Superhound possa trovare i tuoi file. macOS chiede anche l’accesso di Accessibilità la prima volta che incolli dalla cronologia degli appunti o digiti un’emoji in un’app.";
 
 /* Error in the search panel; Privacy & Security → Automation is the place in System Settings */
 "macOS blocked this command. Allow Superhound in Privacy & Security → Automation." = "macOS ha bloccato questo comando. Consenti Superhound in Privacy e sicurezza → Automazione.";

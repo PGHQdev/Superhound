@@ -1,6 +1,5 @@
-# 0.6.7
+# 0.6.8
 
 ## New
 
-- 🇮🇹 Superhound is available in Italian. Choose Italiano in Settings → Language. Thanks to Stefano for the translation.
-- 🔎 In Italian, you can find System Settings panes by their Italian names, such as Tastiera.
+- 😀 Settings can type a chosen emoji into the app you came from, without using the clipboard. Copy to clipboard stays the default. ⌘Return does the other action.
