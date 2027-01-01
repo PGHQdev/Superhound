@@ -1,9 +1,6 @@
-# 0.6.8
-
-## New
-
-- 😀 Settings can type a chosen emoji into the app you came from, without using the clipboard. Copy to clipboard stays the default. ⌘Return does the other action.
+# 0.6.9
 
 ## Fixed
 
-- 🇮🇹 In Italian, the Quick Look menu item has the macOS name: Visualizzazione rapida.
+- 😀 Typing a chosen emoji into the app you came from now works in browsers and Electron apps such as Chrome, while keeping your clipboard and clipboard history unchanged.
+- ⚠️ Error messages shown right after closing the search panel, such as the Accessibility permission notice, now stay visible instead of closing immediately.
